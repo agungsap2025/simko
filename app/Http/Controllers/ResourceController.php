@@ -136,7 +136,7 @@ class ResourceController extends Controller
             if (! $id && ! app(Access::class)->global($r->user(), $def[2]) && empty($data['parent_id'])) {
                 abort(403);
             }
-            if (! empty($data['parent_id'])) {
+            if (! empty($data['parent_id']) && (!$id || $data['parent_id'] != $model->parent_id)) {
                 $this->access($r, $def, (int) $data['parent_id']);
             }
             if ($id && ! app(Access::class)->global($r->user(), $def[2]) && ($data['parent_id'] ?? null) != $model->parent_id) {

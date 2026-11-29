@@ -10,7 +10,7 @@ class Access
 {
     public static function permissions(): array
     {
-        return ['dashboard.view', 'organization.view', 'organization.manage', 'documents.view', 'documents.manage', 'integration.view', 'integration.manage', 'integration.sync', 'integration.approve', 'administration.manage', 'audit.view'];
+        return ['dashboard.view', 'organization.view', 'organization.manage', 'documents.view', 'documents.manage', 'integration.view', 'integration.manage', 'integration.sync', 'integration.approve', 'administration.manage', 'administration.impersonate', 'audit.view'];
     }
 
     public function allowedUnits(User $user, string $permission): array

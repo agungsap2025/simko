@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('content')
 <div class="page-heading"><div><div class="eyebrow">AKUN SAYA</div><h1>Profil Pengguna</h1><p>Kelola identitas dan keamanan akun Anda.</p></div></div>
+@if(session()->has('impersonation'))<section class="panel narrow"><h2>Identitas pengguna</h2><p>{{ auth()->user()->name }}</p><p>{{ auth()->user()->email }}</p><div class="notice">Profil dan password tidak dapat diubah selama impersonasi. Gunakan tombol Kembali ke Administrator untuk mengakhiri sesi.</div></section>@else
 <section class="panel narrow"><form method="post" action="/profil">@csrf @method('put')
 <h2>Identitas pengguna</h2>
 <label>Nama<input name="name" value="{{ old('name',auth()->user()->name) }}" required autocomplete="name"></label>
@@ -11,5 +12,5 @@
 <x-password-field name="password" label="Password baru (opsional)" :new="true"/>
 <x-password-field name="password_confirmation" label="Konfirmasi password baru" :new="true"/>
 <button class="primary">Simpan perubahan</button>
-</form></section>
+</form></section>@endif
 @endsection

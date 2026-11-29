@@ -35,6 +35,7 @@ class AuthController extends Controller
 
     public function logout(Request $r)
     {
+        if($r->session()->has('impersonation'))return app(ImpersonationController::class)->stop($r,app(\App\Modules\Core\Impersonation::class));
         Auth::logout();
         $r->session()->invalidate();
         $r->session()->regenerateToken();

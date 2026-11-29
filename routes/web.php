@@ -6,6 +6,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\SotkController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Middleware\ActiveUser;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,8 @@ Route::middleware('guest')->group(function () {
 });
 Route::middleware(['auth', ActiveUser::class])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/pengguna/{user}/masuk-sebagai',[ImpersonationController::class,'start'])->whereNumber('user')->middleware('throttle:10,1')->name('impersonation.start');
+    Route::post('/impersonasi/kembali',[ImpersonationController::class,'stop'])->name('impersonation.stop');
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profil', [AuthController::class, 'profile']);
     Route::put('/profil', [AuthController::class, 'updateProfile']);
