@@ -25,23 +25,17 @@ class DashboardController extends Controller
             $scope = array_merge($scope, $front);
         }$current = $units->firstWhere('id', $selected);
         $scoped = $units->whereIn('id', $scope);
-        $snapshots = Snapshot::whereIn('unit_id', $scope)->orderByDesc('fetched_at')->orderByDesc('id')->get()->unique(fn ($s) => $s->unit_id.'|'.$s->indicator.'|'.$s->period)->values();
+        $snapshots = Snapshot::whereIn('unit_id', $scope)->orderByDesc('fetched_at')->orderByDesc('id')->get()->unique(fn ($s) => $s->unit_id.'|'.$s->indicator.'|'.$s->data_source_id.'|'.$s->measure.'|'.$s->period)->values();
         $prodi = $scoped->filter(fn ($u) => $u->type->category === 'program');
         $departments = $scoped->filter(fn ($u) => $u->type->category === 'department');
         $lastUpdated = $snapshots->max('fetched_at');
-        $periods = $snapshots->whereIn('indicator', ['new_students', 'graduates'])->pluck('period')->unique()->sort()->values();
-        $chart = ['labels' => $periods->all(), 'datasets' => []];
-        foreach (['new_students' => 'Mahasiswa baru', 'graduates' => 'Lulusan'] as $key => $label) {
-            $chart['datasets'][] = ['label' => $label, 'data' => $periods->map(function ($period) use ($snapshots, $key, $prodi) {
-                $rows = $snapshots->where('indicator', $key)->where('period', $period)->whereNotNull('value');
-
-                return $rows->count() === $prodi->count() && $prodi->count() > 0 ? $rows->sum(fn ($s) => (int) $s->value) : null;
-            })->all(), 'borderColor' => $key === 'new_students' ? '#2563eb' : '#10b981', 'backgroundColor' => $key === 'new_students' ? '#2563eb' : '#10b981', 'spanGaps' => false];
-        }$sync = SyncRun::where(function($q)use($scope,$snapshots){$q->whereIn('id',$snapshots->pluck('sync_run_id'));foreach($scope as $unitId)$q->orWhereJsonContains('unit_ids',(int)$unitId);})->latest('started_at')->first();
+        $sources=\App\Modules\Integration\Models\DataSource::whereIn('id',$snapshots->pluck('data_source_id'))->pluck('name','id')->all();
+        $indicatorCards=app(\App\Modules\Dashboard\IndicatorCards::class)->build($snapshots,$units,$sources);
+        $sync = SyncRun::where(function($q)use($scope,$snapshots){$q->whereIn('id',$snapshots->pluck('sync_run_id'));foreach($scope as $unitId)$q->orWhereJsonContains('unit_ids',(int)$unitId);})->latest('started_at')->first();
 
         $unitPositions=\App\Modules\Organization\Models\Position::where('unit_type_id',$current->unit_type_id)->with('latestSotk')->orderBy('name')->get();
         $summary=[];foreach(['active_students','lecturers_homebase'] as $indicator){$latest=$snapshots->where('indicator',$indicator)->unique('unit_id')->values();$summary[$indicator]=$prodi->count()===1&&$current->type->category==='program'?$latest->first():null;}
-        return view('dashboard.index', compact('unitPositions','summary','units', 'current', 'prodi', 'departments', 'snapshots', 'lastUpdated', 'chart', 'sync'));
+        return view('dashboard.index', compact('unitPositions','summary','units', 'current', 'prodi', 'departments', 'snapshots', 'lastUpdated', 'indicatorCards', 'sync'));
     }
 
     public function organization(Request $r)

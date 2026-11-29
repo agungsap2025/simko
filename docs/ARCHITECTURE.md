@@ -1,6 +1,6 @@
 # Arsitektur
 
-Modular monolith Laravel. Modul pada app/Modules/{Core,Organization,Integration,QualityDocument}; dashboard merupakan komposisi query pada DashboardController, view resources/views/dashboard. Routing HTTP tetap routes/web.php; command dan jadwal routes/console.php. Tidak ada tabel modul masa depan.
+Modular monolith Laravel. Modul pada app/Modules/{Core,Organization,Integration,QualityDocument,Dashboard}; dashboard merupakan komposisi query pada DashboardController, view resources/views/dashboard. Routing HTTP tetap routes/web.php; command dan jadwal routes/console.php. Tidak ada tabel modul masa depan.
 
 Core/Access menghitung izin dari memberships → roles.permissions dan seluruh turunan unit; global_access hanya diterapkan pada role yang mempunyai permission diminta. Master global memerlukan izin global. Query daftar dan operasi mutasi/unduh/ekspor memeriksa cakupan yang sama. Pengguna nonaktif ditolak login maupun sesi aktif. Login memakai session regeneration, CSRF dan rate limiter. Audit menyaring password/token; referensi unit pada audit sengaja tanpa FK agar riwayat penghapusan tetap terpelihara.
 
@@ -15,3 +15,5 @@ Dashboard mengambil data lokal terbaru per unit/indikator/periode. Agregasi hany
 Dokumen mempunyai metadata induk dan versi/revisi terpisah, upload disk local privat. Unduh melalui controller dengan izin unit, attachment, nosniff. File baru harus MIME yang diizinkan dan ≤20 MB; tidak ada route publik storage untuk dokumen. Revisi lama tidak dihapus. Relasi satu dokumen terkait mendukung SOP/formulir; metadata dapat diperbarui terpisah dari versi.
 
 Tabel queue/cache/session menggunakan fasilitas Laravel. Scheduler melewati empat gate opt-in; queue job satu attempt, timeout 600 detik. NeoSIAK/NeoSISDAM hanya master nonaktif sampai spesifikasi resmi tersedia.
+
+Dashboard/IndicatorCards mengelompokkan snapshot terbaru menurut indikator, sumber, dan satuan; mengurutkan periode, memisahkan unit sebagai dataset, serta mempertahankan gap/null dan provenance untuk kartu Chart.js. Jenis periode campuran atau tidak diketahui tetap disajikan dalam tabel.

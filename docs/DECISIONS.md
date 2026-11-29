@@ -68,3 +68,12 @@ Migration audit diterapkan lokal tanpa reset database; tidak ada perubahan serve
 - Pengambilan AEE fakultas dilakukan terarah melalui mapping fakultas, tidak mengulang semua detail Prodi, tidak mengubah persetujuan atau gate auto-sync.
 - File credential lokal yang berada di root repository diabaikan Git secara eksplisit. Tidak ada credential dipublikasikan.
 - Deployment tetap menunggu evaluasi lokal dan tahap yang diotorisasi terpisah.
+
+
+## Kartu indikator dan grafik tren dashboard (30 November 2026)
+
+Bagian Indikator & Tren memakai grid kartu responsif, satu kartu per indikator/sumber/satuan. Lulusan dan mahasiswa baru mempunyai grafik garis dan tabel periode terpisah. Periode diurutkan kronologis; tahun yang hilang diberi gap null dan nol tetap nol. Jenis periode berbeda (kalender, akademik, semester, observasi), sumber, serta satuan tidak dicampur. Grafik beberapa unit menggunakan dataset terpisah, tanpa penjumlahan atau rata-rata yang tidak terverifikasi.
+
+Indikator tunggal/kategorikal menampilkan nilai, periode, status validasi dan tabel. Periode tidak jelas tidak digambar sebagai tren. Source URL, waktu pembaruan dan validasi tetap terlihat pada kartu/tabel dan tooltip. Profil organisasi, SOTK, jabatan, statistik serta status sinkronisasi dipertahankan. Dashboard hanya membaca database lokal dan menghormati scope unit.
+
+Pada unit 15 (S1 Teknik Elektro) data aktual membentuk 20 kartu, dengan dua grafik: Lulusan 2023–2027 dan Mahasiswa Baru 2022/2023–2026/2027. Nilai/label periode tetap mengikuti sumber; tidak ada angka dummy. Validasi otomatis PHP 8.4.28: 79 tes / 499 assertion lulus di SQLite dan MySQL simko_testing. Build frontend berhasil. Tidak ada migration maupun perubahan layanan/produksi.

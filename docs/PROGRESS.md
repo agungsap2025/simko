@@ -94,3 +94,12 @@ Catatan awal tujuh Prodi/83 snapshot telah diperbarui agar tidak lagi dianggap s
 Yang memerlukan keputusan institusi: konfirmasi definisi/periode data dan pengesahan, izin sinkronisasi terjadwal, evaluasi pengguna, lalu otorisasi tahap deployment. Modul di roadmap berada di luar v0.1.0-alpha dan tidak ditambahkan sebagai placeholder.
 
 Validasi penutupan 30 November: masing-masing 71 tes / 464 assertion lulus di SQLite in-memory dan MySQL simko_testing (PHP 8.4.28); npm build berhasil. Pengambilan publik AEE fakultas berhasil dengan satu rekaman dan tanpa mapping yang hilang. Hak persetujuan dan jadwal otomatis tetap tidak diaktifkan.
+
+
+## Kartu indikator dan grafik tren dashboard (30 November 2026)
+
+Bagian Indikator & Tren memakai grid kartu responsif, satu kartu per indikator/sumber/satuan. Lulusan dan mahasiswa baru mempunyai grafik garis dan tabel periode terpisah. Periode diurutkan kronologis; tahun yang hilang diberi gap null dan nol tetap nol. Jenis periode berbeda (kalender, akademik, semester, observasi), sumber, serta satuan tidak dicampur. Grafik beberapa unit menggunakan dataset terpisah, tanpa penjumlahan atau rata-rata yang tidak terverifikasi.
+
+Indikator tunggal/kategorikal menampilkan nilai, periode, status validasi dan tabel. Periode tidak jelas tidak digambar sebagai tren. Source URL, waktu pembaruan dan validasi tetap terlihat pada kartu/tabel dan tooltip. Profil organisasi, SOTK, jabatan, statistik serta status sinkronisasi dipertahankan. Dashboard hanya membaca database lokal dan menghormati scope unit.
+
+Pada unit 15 (S1 Teknik Elektro) data aktual membentuk 20 kartu, dengan dua grafik: Lulusan 2023–2027 dan Mahasiswa Baru 2022/2023–2026/2027. Nilai/label periode tetap mengikuti sumber; tidak ada angka dummy. Validasi otomatis PHP 8.4.28: 79 tes / 499 assertion lulus di SQLite dan MySQL simko_testing. Build frontend berhasil. Tidak ada migration maupun perubahan layanan/produksi.
