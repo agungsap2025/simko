@@ -8,8 +8,9 @@
 </div>
 <section class="panel">
  <form class="search"><input name="q" value="{{ request('q') }}" placeholder="Cari data…" aria-label="Cari {{ $def[0] }}">@if(request('section'))<input type="hidden" name="section" value="{{ request('section') }}">@endif<button>Cari</button></form>
- <div class="table-wrap"><table><thead><tr>@foreach($def[4] as $field=>$label)@if(!in_array($field,['password','profile','duties','authority','description','permissions']))<th>{{ $label }}</th>@endif @endforeach<th>Aksi</th></tr></thead>
+ <div class="table-wrap"><table><thead><tr>@foreach($def[4] as $field=>$label)@if(!in_array($field,['password','profile','duties','authority','description','permissions']))<th>{{ $label }}</th>@endif @endforeach @if(in_array($resource,['jenis-unit','unit']))<th>Dokumen SOTK</th>@endif<th>Aksi</th></tr></thead>
  <tbody>@forelse($items as $item)<tr>@foreach($def[4] as $field=>$label)@if(!in_array($field,['password','profile','duties','authority','description','permissions']))<td>{{ isset($options[$field])?($options[$field][$item->$field]??'—'):(is_bool($item->$field)?($item->$field?'Aktif':'Nonaktif'):$item->$field) }}</td>@endif @endforeach
+ @if($resource==='jenis-unit')<td><x-sotk-links :type="$item"/></td>@elseif($resource==='unit')<td><x-sotk-links :unit="$item"/></td>@endif
  <td><a href="{{ route('resources.index',array_merge([$resource],request()->except(['edit']),['edit'=>$item->id])) }}">Ubah</a>@unless(in_array($resource,['pengguna','sumber']))<form method="post" action="{{ route('resources.delete',[$resource,$item->id]) }}" x-data @submit="if(!confirm('Hapus data ini?')) $event.preventDefault()">@csrf @method('delete')<button class="link danger">Hapus</button></form>@endunless</td></tr>
  @empty<tr><td colspan="20">Belum ada data.</td></tr>@endforelse</tbody></table></div>{{ $items->links() }}
 </section>

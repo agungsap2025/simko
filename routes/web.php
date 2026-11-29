@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\ResourceController;
+use App\Http\Controllers\SotkController;
 use App\Http\Middleware\ActiveUser;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,8 @@ Route::middleware(['auth', ActiveUser::class])->group(function () {
     Route::get('/profil', [AuthController::class, 'profile']);
     Route::put('/profil', [AuthController::class, 'updateProfile']);
     Route::get('/organisasi', [DashboardController::class, 'organization']);
+    Route::get('/organisasi/unit/{unit}/sotk/{document?}',[SotkController::class,'unit'])->whereNumber(['unit','document'])->name('units.sotk');
+    Route::get('/organisasi/jenis-unit/{type}/sotk/{document?}',[SotkController::class,'type'])->whereNumber(['type','document'])->name('unit-types.sotk');
     Route::get('/audit', [DashboardController::class, 'audit']);
     Route::get('/master/{resource}', [ResourceController::class, 'index'])->name('resources.index');
     Route::post('/master/{resource}', [ResourceController::class, 'save'])->name('resources.store');

@@ -1,5 +1,5 @@
 @php($value=fn($field,$default=null)=>$useOld?old($field,$record?->$field??$default):($record?->$field??$default))
-<form method="post" action="{{ $record?route('resources.update',[$resource,$record->id]):route('resources.store',$resource) }}">
+<form method="post" @if($resource==='jenis-unit') enctype="multipart/form-data" @endif action="{{ $record?route('resources.update',[$resource,$record->id]):route('resources.store',$resource) }}">
 @csrf @if($record)@method('put')@endif
 <input type="hidden" name="_modal" value="{{ $modalId }}">
 @if($resource==='pengaturan')<p class="password-policy">Kunci app_name mengubah nama aplikasi; institution_name mengubah identitas institusi pada header.</p>@endif
@@ -15,5 +15,12 @@
   @endif
  </label>@endif
 @endforeach
+@if($resource==='jenis-unit')
+<fieldset class="sotk-upload"><legend>Dokumen SOTK</legend><p class="muted">PDF ini dapat dilihat dan diunduh oleh setiap unit kerja dengan jenis ini, sesuai hak akses pengguna.</p>
+@if($record?->latestSotk)<p>Dokumen saat ini: {{ $record->latestSotk->original_name }}</p><div class="actions"><a href="{{ route('unit-types.sotk',[$record->id]) }}" target="_blank" rel="noopener">Lihat PDF ↗</a><a href="{{ route('unit-types.sotk',[$record->id,'download'=>1]) }}">Unduh PDF</a></div>@endif
+<label>Unggah PDF SOTK (opsional, maksimal 20 MB)<input type="file" name="sotk_file" accept="application/pdf,.pdf"></label><p class="muted">Kosongkan untuk mempertahankan dokumen saat ini. Unggahan baru menjadi versi terbaru; versi sebelumnya tetap disimpan. Pilih ulang berkas jika validasi gagal.</p>
+@error('sotk_file')<p class="field-error">{{ $message }}</p>@enderror
+</fieldset>
+@endif
 <div class="modal-actions"><button type="button" @click="$el.closest('dialog').close()">Batal</button><button class="primary">{{ $record?'Simpan Perubahan':'Simpan Data' }}</button></div>
 </form>

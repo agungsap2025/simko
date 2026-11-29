@@ -31,6 +31,8 @@ class ResourceController extends Controller
         $def = ResourceCatalog::get($resource);
         $this->access($r, $def);
         $q = $def[1]::query();
+        if($resource==='jenis-unit')$q->with('latestSotk');
+        if($resource==='unit')$q->with('type.latestSotk');
         if (! $def[3]) {
             $q->whereIn($resource === 'unit' ? 'id' : 'unit_id', app(Access::class)->allowedUnits($r->user(), $def[2]));
         }$search = trim((string) $r->query('q'));
@@ -111,7 +113,7 @@ class ResourceController extends Controller
             }
         } if (isset($rules['name']) && ! in_array($resource, ['unit', 'pengguna'])) {
             $rules['name'] = ['required', 'string', 'max:255', Rule::unique($model->getTable(), 'name')->ignore($id)];
-        } if($resource==='jenis-unit')$rules['category']=['required',Rule::in(['faculty','department','program','other'])]; $data = $r->validate($rules);
+        } if($resource==='jenis-unit'){$rules['category']=['required',Rule::in(['faculty','department','program','other'])];$rules['sotk_file']=['nullable','file','mimes:pdf','mimetypes:application/pdf','max:20480'];} $data = $r->validate($rules);
         if($resource==='role'&&$id&&Membership::where('user_id',$r->user()->id)->where('role_id',$id)->exists()&&(!$data['global_access']||(!in_array('*',$data['permissions'])&&!in_array('administration.manage',$data['permissions']))))return back()->withErrors(['permissions'=>'Jangan mencabut izin administrasi dari role akun yang sedang digunakan. Gunakan administrator lain.'])->withInput($r->except(['password','password_confirmation','current_password','file']));
         if ($resource === 'sumber' && $id && $data['code'] !== $model->code) {
             abort(422, 'Kode sumber yang sudah tersimpan tidak dapat diubah.');
@@ -138,6 +140,8 @@ class ResourceController extends Controller
                 abort(403, 'Perubahan induk memerlukan administrator.');
             }
             app(OrganizationService::class)->save($data, $id ? $model : null);
+        } elseif($resource==='jenis-unit') {
+            app(\App\Modules\Organization\SotkService::class)->saveType($model,$data,$r->file('sotk_file'));
         } else {
             if ($resource === 'pengguna') {
                 if (empty($data['password'])) {

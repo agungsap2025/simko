@@ -15,7 +15,7 @@ class DashboardController extends Controller
     {
         $ids = app(Access::class)->allowedUnits($r->user(), 'dashboard.view');
         abort_unless($ids, 403);
-        $units = Unit::whereIn('id', $ids)->with('type')->orderBy('name')->get();
+        $units = Unit::whereIn('id', $ids)->with('type.latestSotk')->orderBy('name')->get();
         $selected = $r->integer('unit') ?: ($units->firstWhere('code', 'FTUP')?->id ?? $units->first()->id);
         abort_unless(in_array($selected, $ids), 403);
         $scope = [$selected];
@@ -47,7 +47,7 @@ class DashboardController extends Controller
     {
         $ids = app(Access::class)->allowedUnits($r->user(), 'organization.view');
         abort_unless($ids, 403);
-        $units = Unit::whereIn('id', $ids)->with('type')->orderBy('name')->get();
+        $units = Unit::whereIn('id', $ids)->with('type.latestSotk')->orderBy('name')->get();
 
         return view('organization.tree', compact('units'));
     }
