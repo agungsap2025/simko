@@ -29,6 +29,7 @@ Route::middleware(['auth', ActiveUser::class])->group(function () {
     Route::get('/integrasi', [IntegrationController::class, 'index']);
     Route::post('/integrasi/sinkronisasi', [IntegrationController::class, 'sync'])->middleware('throttle:3,10');
     Route::post('/integrasi/snapshot/{id}/sahkan', [IntegrationController::class, 'approve']);
+    Route::post('/integrasi/snapshot/{id}/validasi-periode',[IntegrationController::class,'validatePeriod']);
     Route::get('/integrasi/export', [IntegrationController::class, 'export']);
     Route::get('/dokumen', [DocumentController::class, 'index']);
     Route::post('/dokumen', [DocumentController::class, 'store']);

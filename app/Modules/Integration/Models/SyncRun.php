@@ -8,7 +8,7 @@ class SyncRun extends Model
 {
     protected $guarded = [];
 
-    protected $casts = [];
+    protected $casts = ['unit_ids'=>'array','unit_counts'=>'array'];
 
     public $timestamps = false;
 }

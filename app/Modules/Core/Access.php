@@ -46,6 +46,7 @@ class Access
 
     public function global(User $user, string $permission): bool
     {
+        if (!$user->active) return false;
         return DB::table('memberships')->join('roles', 'roles.id', '=', 'memberships.role_id')->where('user_id', $user->id)->where('global_access', true)->get()->contains(fn ($g) => in_array($permission, json_decode($g->permissions, true)) || in_array('*', json_decode($g->permissions, true)));
     }
 }

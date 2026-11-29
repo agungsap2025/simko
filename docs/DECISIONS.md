@@ -11,3 +11,11 @@
 - Halaman publik /daftar-prodi menjadi otoritas discovery URL; enam kode yang tidak ada tidak ditebak URL-nya. NeoSIAK/NeoSISDAM belum tersambung.
 - Sinkronisasi otomatis harus melalui empat gate; izin pengelola belum dikonfirmasi, sehingga tetap mati. Pemeriksaan robots.txt bukan pengganti izin pengelola.
 - Server produksi read-only sesuai bagian N instruksi. Tidak ada deployment, provisioning database, perubahan Nginx, atau tunnel pada sesi ini.
+
+29 November 2026 (migrasi lingkungan):
+
+- Runtime SIMKO dipindah ke Laragon permanen: Nginx 1.30.7 (service LaragonNginx), PHP 8.4.28 FastCGI (LaragonPHP84), MySQL 8.0.43 service MySQL-SIMKO port 3307 dengan datadir C:\laragon\data\mysql-simko-8.0.43. MySQL80 port 3306 tidak diubah.
+- URL: http://simko.test (document root public). APP_URL lokal diperbarui. Lingkungan lama (workspace Codex, backup dingin, C:\laragon-legacy-backup-20261129) dipertahankan sampai pemilik menyatakan migrasi berhasil.
+- Verifikasi: dump logis dipulihkan ke database sementara, 26/26 tabel tanpa selisih checksum; data sebelum dan sesudah migrasi identik kecuali tabel sessions (uji login). 34 tes lulus pada SQLite dan MySQL simko_testing.
+- Lisensi Laragon free tier (non-komersial) dipilih pemilik; perlu ditinjau jika dianggap penggunaan komersial.
+- Pedoman umum: C:\Project AI\LOCAL-DEVELOPMENT.md dan AGENTS.md.

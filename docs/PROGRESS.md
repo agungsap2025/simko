@@ -32,3 +32,7 @@
 ## Berikutnya
 
 Validasi bersama pengelola data, lengkapi discovery enam kode dari sumber resmi, konfirmasi periode dan izin, lalu deployment terpisah sesuai instruksi. Jangan aktifkan auto-sync sebelum gate terpenuhi. Modul lain tetap roadmap.
+
+## Migrasi lingkungan (29 November 2026)
+
+SIMKO berjalan di http://simko.test via Laragon (Nginx + PHP 8.4 + MySQL-SIMKO 3307), autostart sebagai service Windows. Login, dashboard, halaman master, profil, integrasi, dokumen diuji HTTP; 34 tes otomatis lulus. Lingkungan lama dipertahankan. Auto-sync tetap mati.

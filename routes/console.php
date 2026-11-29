@@ -31,8 +31,8 @@ Artisan::command('simko:admin {email} {--name=Administrator}', function () {
 
         return 1;
     }$password = getenv('SIMKO_ADMIN_PASSWORD') ?: $this->secret('Password administrator (minimal 14 karakter)');
-    if (strlen($password ?? '') < 14) {
-        $this->error('Password terlalu pendek.');
+    if (strlen($password ?? '') < 14 || strlen($password ?? '') > 72) {
+        $this->error('Password harus minimal 14 karakter dan maksimal 72 byte.');
 
         return 1;
     }if (User::where('email', $email)->exists()) {

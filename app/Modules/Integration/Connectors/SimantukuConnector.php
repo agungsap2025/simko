@@ -29,7 +29,7 @@ class SimantukuConnector implements Connector
         return $r->body();
     }
 
-    public function sync(?string $prodi = null, bool $dryRun = false, ?array $allowedUnits = null): array
+    public function sync(?string $prodi = null, bool $dryRun = false, ?array $allowedUnits = null, ?int $actorId = null): array
     {
         $lock = Cache::lock('simko-sync-simantuku', 900);
         if (! $lock->get()) {
@@ -42,8 +42,10 @@ class SimantukuConnector implements Connector
                 throw new \RuntimeException('Pemetaan Prodi tidak tersedia dalam cakupan akses.');
             }
             if (! $dryRun) {
-                $run = SyncRun::create(['data_source_id' => $source->id, 'status' => 'running', 'started_at' => now()]);
+                $run = SyncRun::create(['data_source_id' => $source->id, 'status' => 'running', 'started_at' => now(), 'requested_by'=>$actorId,'unit_ids'=>$maps->pluck('unit_id')->map(fn($id)=>(int)$id)->all()]);
             }
+            $facultyMaps=$maps->filter(fn($map)=>str_starts_with($map->external_id,'faculty:'));
+            $programMaps=$maps->reject(fn($map)=>str_starts_with($map->external_id,'faculty:'));
             $base = config('simko.base_url');
             $robots = $this->get($base.'/robots.txt');
             // Conservative policy: refuse any disallow directive; public permission is reviewed independently.
@@ -53,10 +55,23 @@ class SimantukuConnector implements Connector
             $parser = new SimantukuParser;
             $html = $this->get($base.'/daftar-prodi');
             $list = $parser->programs($html);
-            $payloads = [[$base.'/daftar-prodi', json_encode(array_intersect_key($list, array_flip($maps->pluck('external_id')->all())), JSON_UNESCAPED_UNICODE)]];
+            $payloads = [];
+            $retain = fn(array $items) => json_encode(array_intersect_key($items, array_flip($maps->pluck('external_id')->all())), JSON_UNESCAPED_UNICODE);
+            $payloads[] = [$base.'/daftar-prodi', $retain($list)];
+            foreach ($parser->discoveryUrls($html) as $url) {
+                if ($programMaps->every(fn($map)=>isset($list[$map->external_id]))) break;
+                if (str_ends_with($url,'jenjang=S1')) continue;
+                $page = $this->get($url);
+                $discovered = $parser->programs($page);
+                $payloads[] = [$url,$retain($discovered)];
+                foreach ($discovered as $code=>$item) {
+                    if (isset($list[$code]) && $list[$code]['url'] !== $item['url']) throw new \RuntimeException('Kode Prodi memiliki tautan detail yang bertentangan.');
+                    $list[$code]=$item;
+                }
+            }
             $records = [];
             $missing = [];
-            foreach ($maps as $map) {
+            foreach ($programMaps as $map) {
                 $item = $list[$map->external_id] ?? null;
                 if (! $item) {
                     $missing[] = $map->external_id;
@@ -69,6 +84,11 @@ class SimantukuConnector implements Connector
                 foreach ($detailRows as $row) {
                     $records[] = ['map' => $map, 'url' => $item['url'], 'row' => $row];
                 }
+            }
+            if ($facultyMaps->isNotEmpty()) {
+                $url=$base.'/capaian-iku-fakultas';$facultyHtml=$this->get($url);$rawFaculty=[];
+                foreach($facultyMaps as $map){$facultyRows=$parser->faculty($facultyHtml,$map->external_id);if(!$facultyRows)$missing[]=$map->external_id;foreach($facultyRows as $row){$records[]=['map'=>$map,'url'=>$url,'row'=>$row];$rawFaculty[]=['external_id'=>$map->external_id,'row'=>$row];}}
+                $payloads[]=[$url,json_encode($rawFaculty,JSON_UNESCAPED_UNICODE)];
             }
             if (! $records) {
                 throw new \RuntimeException('Tidak ada data FTUP terpetakan.');
@@ -84,7 +104,7 @@ class SimantukuConnector implements Connector
                         $fingerprint = hash('sha256', json_encode([$source->id, $m->unit_id, $r['indicator'], $period, $r['value'], $r['measure']], JSON_UNESCAPED_UNICODE));
                         Snapshot::firstOrCreate(['fingerprint' => $fingerprint], ['data_source_id' => $source->id, 'unit_id' => $m->unit_id, 'sync_run_id' => $run->id, 'source_url' => $record['url'], 'indicator' => $r['indicator'], 'value' => $r['value'], 'measure' => $r['measure'], 'period' => $period, 'validation_status' => 'pending', 'fetched_at' => now()]);
                         $m->update(['external_url' => $record['url']]);
-                    }$run->update(['status' => $missing ? 'partial' : 'success', 'records' => count($records), 'message' => $missing ? 'Identitas belum ditemukan: '.implode(', ', $missing) : 'Validasi struktur berhasil; pengesahan data masih diperlukan.', 'finished_at' => now()]);
+                    }$run->update(['status' => $missing ? 'partial' : 'success', 'records' => count($records), 'unit_counts'=>collect($records)->countBy(fn($record)=>(string)$record['map']->unit_id)->all(), 'message' => $missing ? 'Identitas belum ditemukan: '.implode(', ', $missing) : 'Validasi struktur berhasil; pengesahan data masih diperlukan.', 'finished_at' => now()]);
                     Audit::record('synchronized', $run);
                 });
             }
@@ -92,7 +112,7 @@ class SimantukuConnector implements Connector
             return ['records' => count($records), 'missing' => $missing, 'dry_run' => $dryRun];
         } catch (\Throwable $e) {
             if ($run) {
-                $run->update(['status' => 'failed', 'message' => 'Sinkronisasi gagal: '.get_class($e), 'finished_at' => now()]);
+                $run->update(['status' => 'failed', 'message' => 'Sinkronisasi gagal: '.get_class($e).($e instanceof \Illuminate\Http\Client\RequestException?' (HTTP '.$e->response->status().')':''), 'finished_at' => now()]);
             }throw $e;
         } finally {
             $lock->release();

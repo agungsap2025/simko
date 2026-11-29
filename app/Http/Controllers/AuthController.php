@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Modules\Core\Audit;
+use App\Http\Requests\UpdateProfileRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -44,17 +47,23 @@ class AuthController extends Controller
         return view('auth.profile');
     }
 
-    public function updateProfile(Request $r)
+    public function updateProfile(UpdateProfileRequest $r)
     {
-        $data = $r->validate(['name' => 'required|string|max:255', 'email' => 'required|email|max:255|unique:users,email,'.$r->user()->id, 'current_password' => 'required|current_password', 'password' => 'nullable|confirmed|min:14|max:128']);
-        unset($data['current_password']);
-        if (empty($data['password'])) {
-            unset($data['password']);
-        }$u = $r->user();
-        $before = $u->toArray();
-        $u->update($data);
-        Audit::record('profile.updated', $u, $before);
-
-        return back()->with('status', 'Profil diperbarui.');
+        $data = $r->validated();
+        $passwordChanged = ! empty($data['password']);
+        unset($data['current_password'], $data['password_confirmation']);
+        if (! $passwordChanged) unset($data['password']);
+        $u = $r->user();
+        DB::transaction(function () use ($u, $data, $passwordChanged) {
+            $before = $u->toArray();
+            $u->fill($data);
+            if ($passwordChanged) $u->remember_token = Str::random(60);
+            $u->save();
+            Audit::record($passwordChanged ? 'profile.password.changed' : 'profile.updated', $u, $before);
+        });
+        $r->session()->regenerate();
+        return back()->with('status', $passwordChanged
+            ? 'Password berhasil diubah. Gunakan password baru saat login berikutnya.'
+            : 'Profil berhasil diperbarui.');
     }
 }

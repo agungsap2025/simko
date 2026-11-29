@@ -58,7 +58,7 @@ class SimkoTest extends TestCase
     {
         $this->seed();
         $this->assertDatabaseCount('units', 16);
-        $this->assertDatabaseCount('external_identifiers', 13);
+        $this->assertDatabaseCount('external_identifiers', 14);
         $this->assertDatabaseHas('units', ['name' => 'D3 Teknik Mesin']);
         $this->assertDatabaseHas('units', ['name' => 'D3 Teknik Elektronika']);
         $this->assertDatabaseMissing('units', ['name' => 'D3 Teknik Mekatronika']);

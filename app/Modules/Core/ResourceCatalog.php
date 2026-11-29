@@ -19,7 +19,7 @@ class ResourceCatalog
     public static function all(): array
     {
         return [
-            'jenis-unit' => ['Jenis Unit', UnitType::class, 'organization.manage', true, ['name' => 'Nama']],
+            'jenis-unit' => ['Jenis Unit', UnitType::class, 'organization.manage', true, ['name' => 'Nama', 'category' => 'Kelompok statistik']],
             'unit' => ['Unit Kerja', Unit::class, 'organization.manage', false, ['name' => 'Nama', 'code' => 'Kode internal', 'unit_type_id' => 'Jenis unit', 'parent_id' => 'Induk', 'profile' => 'Profil', 'duties' => 'Tugas dan fungsi', 'authority' => 'Kewenangan', 'active' => 'Aktif']],
             'jabatan' => ['Jabatan', Position::class, 'organization.manage', true, ['name' => 'Nama', 'description' => 'Deskripsi']],
             'pejabat' => ['Pejabat', Appointment::class, 'organization.manage', false, ['unit_id' => 'Unit', 'position_id' => 'Jabatan', 'person_name' => 'Nama pejabat', 'starts_on' => 'Mulai', 'ends_on' => 'Selesai']],

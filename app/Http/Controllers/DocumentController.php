@@ -33,10 +33,11 @@ class DocumentController extends Controller
         $doc = $id ? QualityDocument::findOrFail($id) : null;
         if ($doc) {
             abort_unless(app(Access::class)->can($r->user(), 'documents.manage', $doc->unit_id), 403);
-        }$rules = ['version' => 'required|string|max:40', 'revision' => 'required|integer|min:0|max:9999', 'approved_on' => 'nullable|date', 'effective_on' => 'nullable|date|after_or_equal:approved_on', 'status' => 'required|in:draft,approved,obsolete', 'file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,png,jpg|max:20480', 'source_url' => 'nullable|url:http,https|max:255'];
+        }$rules = ['version' => 'required|string|max:40', 'revision' => 'required|integer|min:0|max:9999', 'approved_on' => 'nullable|date', 'effective_on' => 'nullable|date', 'status' => 'required|in:draft,approved,obsolete', 'file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,png,jpg|max:20480', 'source_url' => 'nullable|url:http,https|max:255'];
         if (! $doc) {
             $rules += ['unit_id' => 'required|exists:units,id', 'document_category_id' => 'required|exists:document_categories,id', 'number' => 'required|string|max:100|unique:quality_documents,number', 'name' => 'required|string|max:255', 'related_document_id' => 'nullable|exists:quality_documents,id'];
         }$d = $r->validate($rules);
+        if(!empty($d['effective_on'])&&!empty($d['approved_on'])&&$d['effective_on']<$d['approved_on'])return back()->withErrors(['effective_on'=>'Tanggal keberlakuan tidak boleh mendahului pengesahan.'])->withInput();
         $unit = $doc?->unit_id ?? (int) $d['unit_id'];
         abort_unless(app(Access::class)->can($r->user(), 'documents.manage', $unit), 403);
         if (! empty($d['related_document_id'])) {

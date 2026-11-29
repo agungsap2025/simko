@@ -26,8 +26,8 @@ class DashboardController extends Controller
         }$current = $units->firstWhere('id', $selected);
         $scoped = $units->whereIn('id', $scope);
         $snapshots = Snapshot::whereIn('unit_id', $scope)->orderByDesc('fetched_at')->orderByDesc('id')->get()->unique(fn ($s) => $s->unit_id.'|'.$s->indicator.'|'.$s->period)->values();
-        $prodi = $scoped->filter(fn ($u) => $u->type->name === 'Program Studi');
-        $departments = $scoped->filter(fn ($u) => $u->type->name === 'Departemen');
+        $prodi = $scoped->filter(fn ($u) => $u->type->category === 'program');
+        $departments = $scoped->filter(fn ($u) => $u->type->category === 'department');
         $lastUpdated = $snapshots->max('fetched_at');
         $periods = $snapshots->whereIn('indicator', ['new_students', 'graduates'])->pluck('period')->unique()->sort()->values();
         $chart = ['labels' => $periods->all(), 'datasets' => []];
@@ -37,9 +37,10 @@ class DashboardController extends Controller
 
                 return $rows->count() === $prodi->count() && $prodi->count() > 0 ? $rows->sum(fn ($s) => (int) $s->value) : null;
             })->all(), 'borderColor' => $key === 'new_students' ? '#2563eb' : '#10b981', 'backgroundColor' => $key === 'new_students' ? '#2563eb' : '#10b981', 'spanGaps' => false];
-        }$sync = SyncRun::whereIn('id', $snapshots->pluck('sync_run_id'))->latest('started_at')->first();
+        }$sync = SyncRun::where(function($q)use($scope,$snapshots){$q->whereIn('id',$snapshots->pluck('sync_run_id'));foreach($scope as $unitId)$q->orWhereJsonContains('unit_ids',(int)$unitId);})->latest('started_at')->first();
 
-        return view('dashboard.index', compact('units', 'current', 'prodi', 'departments', 'snapshots', 'lastUpdated', 'chart', 'sync'));
+        $summary=[];foreach(['active_students','lecturers_homebase'] as $indicator){$latest=$snapshots->where('indicator',$indicator)->unique('unit_id')->values();$summary[$indicator]=$prodi->count()===1&&$current->type->category==='program'?$latest->first():null;}
+        return view('dashboard.index', compact('summary','units', 'current', 'prodi', 'departments', 'snapshots', 'lastUpdated', 'chart', 'sync'));
     }
 
     public function organization(Request $r)
@@ -53,8 +54,8 @@ class DashboardController extends Controller
 
     public function audit(Request $r)
     {
-        abort_unless(app(Access::class)->global($r->user(), 'audit.view'), 403);
-        $logs = AuditLog::latest('id')->paginate(30);
+        abort_unless(app(Access::class)->can($r->user(), 'audit.view'), 403);
+        $logs = AuditLog::when(!app(Access::class)->global($r->user(),'audit.view'),fn($q)=>$q->whereIn('unit_id',app(Access::class)->allowedUnits($r->user(),'audit.view')))->latest('id')->paginate(30);
 
         return view('resources.audit', compact('logs'));
     }

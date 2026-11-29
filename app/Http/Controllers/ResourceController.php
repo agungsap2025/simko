@@ -35,7 +35,7 @@ class ResourceController extends Controller
             $q->whereIn($resource === 'unit' ? 'id' : 'unit_id', app(Access::class)->allowedUnits($r->user(), $def[2]));
         }$search = trim((string) $r->query('q'));
         if ($search !== '') {
-            $field = isset($def[4]['name']) ? 'name' : (isset($def[4]['person_name']) ? 'person_name' : 'external_id');
+            $field = isset($def[4]['name']) ? 'name' : (isset($def[4]['person_name']) ? 'person_name' : (isset($def[4]['key']) ? 'key' : 'external_id'));
             $q->where($field, 'like', '%'.$search.'%');
         }$items = $q->orderByDesc('id')->paginate(20)->withQueryString();
         $edit = null;
@@ -44,7 +44,7 @@ class ResourceController extends Controller
             $this->access($r, $def, $resource === 'unit' ? $edit->id : $edit->unit_id);
         }
         $unitIds = app(Access::class)->allowedUnits($r->user(), $def[2]);
-        $options = ['unit_id' => Unit::whereIn('id', $unitIds)->pluck('name', 'id'), 'parent_id' => Unit::whereIn('id', $unitIds)->pluck('name', 'id'), 'unit_type_id' => UnitType::pluck('name', 'id'), 'position_id' => Position::pluck('name', 'id'), 'data_source_id' => DataSource::pluck('name', 'id')];
+        $options = ['category'=>['faculty'=>'Fakultas','department'=>'Departemen','program'=>'Program Studi','other'=>'Unit lainnya'],'unit_id' => Unit::whereIn('id', $unitIds)->pluck('name', 'id'), 'parent_id' => Unit::whereIn('id', $unitIds)->pluck('name', 'id'), 'unit_type_id' => UnitType::pluck('name', 'id'), 'position_id' => Position::pluck('name', 'id'), 'data_source_id' => DataSource::pluck('name', 'id')];
 
         return view('resources.index', compact('def', 'items', 'resource', 'edit', 'options'));
     }
@@ -96,7 +96,7 @@ class ResourceController extends Controller
         }
         if ($resource === 'pengguna') {
             $rules['email'] = ['required', 'email', 'max:255', Rule::unique('users')->ignore($id)];
-            $rules['password'] = ($id ? 'nullable' : 'required').'|string|min:14|max:128';
+            $rules['password'] = array_merge([$id ? 'nullable' : 'required'], \App\Modules\Core\PasswordPolicy::rules());
         }
         if ($resource === 'role') {
             $rules['permissions'] = ['required', 'array'];
@@ -111,7 +111,8 @@ class ResourceController extends Controller
             }
         } if (isset($rules['name']) && ! in_array($resource, ['unit', 'pengguna'])) {
             $rules['name'] = ['required', 'string', 'max:255', Rule::unique($model->getTable(), 'name')->ignore($id)];
-        } $data = $r->validate($rules);
+        } if($resource==='jenis-unit')$rules['category']=['required',Rule::in(['faculty','department','program','other'])]; $data = $r->validate($rules);
+        if($resource==='role'&&$id&&Membership::where('user_id',$r->user()->id)->where('role_id',$id)->exists()&&(!$data['global_access']||(!in_array('*',$data['permissions'])&&!in_array('administration.manage',$data['permissions']))))return back()->withErrors(['permissions'=>'Jangan mencabut izin administrasi dari role akun yang sedang digunakan. Gunakan administrator lain.']);
         if ($resource === 'sumber' && $id && $data['code'] !== $model->code) {
             abort(422, 'Kode sumber yang sudah tersimpan tidak dapat diubah.');
         } if ($resource === 'sumber' && ($data['active'] || $data['scheduled']) && $data['code'] !== 'simantuku') {
@@ -159,7 +160,7 @@ class ResourceController extends Controller
         $def = ResourceCatalog::get($resource);
         $model = $def[1]::findOrFail($id);
         $this->access($r, $def, $resource === 'unit' ? $model->id : $model->unit_id);
-        abort_if(in_array($resource, ['pengguna', 'role', 'sumber', 'pengaturan']), 422, 'Gunakan perubahan status atau hak akses; penghapusan master ini dibatasi.');
+        abort_if(in_array($resource, ['pengguna', 'sumber']), 422, 'Gunakan perubahan status atau hak akses; penghapusan master ini dibatasi.');
         try {
             DB::transaction(function () use ($model) {
                 Audit::record('deleted', $model, $model->toArray());
