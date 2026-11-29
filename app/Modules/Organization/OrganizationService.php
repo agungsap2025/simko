@@ -12,6 +12,8 @@ class OrganizationService
     public function save(array $data, ?Unit $unit = null): Unit
     {
         return DB::transaction(function () use ($data, $unit) {
+            $typeId=$data['unit_type_id']??$unit?->unit_type_id;
+            if($typeId&&!\App\Modules\Organization\Models\UnitType::whereKey($typeId)->lockForUpdate()->first())throw ValidationException::withMessages(['unit_type_id'=>'Jenis unit tidak tersedia atau telah dihapus.']);
             Unit::query()->orderBy('id')->lockForUpdate()->get(['id', 'parent_id']);
             $parent = $data['parent_id'] ?? null;
             $seen = [];

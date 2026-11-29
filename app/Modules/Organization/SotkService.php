@@ -28,6 +28,7 @@ class SotkService
         }
         try {
             DB::transaction(function () use ($type, $data, $file, $path) {
+                if($type->exists)$type=UnitType::whereKey($type->id)->lockForUpdate()->firstOrFail();
                 $before = $type->exists ? $type->toArray() : null;
                 $type->fill($data)->save();
                 Audit::record($before ? 'updated' : 'created', $type, $before);

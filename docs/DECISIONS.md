@@ -33,3 +33,8 @@ Konteks modal disimpan melalui hidden _modal sehingga kegagalan validasi membuka
 Modal tambah/ubah Jenis Unit mendukung unggahan PDF SOTK opsional, maksimal 20 MB. File disimpan privat dan setiap unggahan menjadi versi baru dengan hash, ukuran, waktu serta pengguna pengunggah. Dokumen terbaru otomatis tersedia bagi seluruh unit dengan jenis tersebut melalui Unit Kerja, struktur organisasi, dan profil/dashboard unit. PDF dapat dibuka di browser atau diunduh; riwayat unggahan tersedia pada profil unit. Ini merupakan dokumen bersama berdasarkan jenis unit, bukan pewarisan dari unit induk.
 
 Unggah mengikuti izin global organization.manage. Pembacaan melalui route berautentikasi dan pemeriksaan scope unit (organization.view, organization.manage, atau dashboard.view); route master jenis unit khusus pengelola global. ID versi dari jenis lain ditolak. File sebelumnya tidak dihapus ketika PDF diganti. Migration lokal ditambahkan tanpa reset database; produksi tidak diubah.
+
+
+## Perbaikan hapus jenis unit dengan PDF SOTK (29 November 2026)
+
+Kasus SOTK Program Studi: tidak mempunyai unit kerja, tetapi satu PDF SOTK memicu FK restrict pada penghapusan fisik. Jenis unit sekarang dihapus dari daftar aktif memakai soft delete; riwayat, metadata dan berkas PDF tetap tersimpan. Pengelola global tetap dapat membaca PDF arsip melalui route yang terotorisasi. Jenis unit yang masih digunakan unit kerja tetap ditolak, dengan pesan jumlah unit terkait. Jenis yang diarsipkan tidak dapat dipilih atau dikirim lewat manipulasi formulir unit; transaksi mengunci jenis unit untuk mencegah race penghapusan/penempatan. Nama jenis unit tetap unik termasuk arsip. Data milik pengguna tidak dihapus otomatis; tombol Hapus dapat dicoba kembali setelah refresh.

@@ -80,7 +80,7 @@ class ResourceController extends Controller
         }
         foreach (['unit_type_id' => 'unit_types', 'unit_id' => 'units', 'position_id' => 'positions', 'data_source_id' => 'data_sources'] as $f => $table) {
             if (isset($rules[$f])) {
-                $rules[$f] = 'required|integer|exists:'.$table.',id';
+                $rules[$f] = $f==='unit_type_id'?['required','integer',Rule::exists('unit_types','id')->whereNull('deleted_at')]:'required|integer|exists:'.$table.',id';
             }
         }
         if (isset($rules['parent_id'])) {
@@ -167,14 +167,16 @@ class ResourceController extends Controller
         abort_if(in_array($resource, ['pengguna', 'sumber']), 422, 'Gunakan perubahan status atau hak akses; penghapusan master ini dibatasi.');
         try {
             DB::transaction(function () use ($model) {
-                Audit::record('deleted', $model, $model->toArray());
+                if($model instanceof UnitType)$model=UnitType::whereKey($model->id)->lockForUpdate()->firstOrFail();
+                $before=$model->toArray();
                 $model->delete();
+                Audit::record('deleted', $model, $before);
             });
         } catch (QueryException $e) {
             return back()->withErrors(['delete' => 'Data masih dipakai atau berelasi; nonaktifkan bila tersedia.']);
         }
 
-        return back()->with('status', 'Data dihapus.');
+        return back()->with('status', $resource==='jenis-unit'?'Jenis unit dihapus dari daftar aktif. Riwayat dan PDF SOTK tetap tersimpan dalam arsip.':'Data dihapus.');
     }
 
     public function memberships(Request $r)

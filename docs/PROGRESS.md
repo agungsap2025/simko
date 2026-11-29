@@ -52,3 +52,10 @@ Modal tambah/ubah Jenis Unit mendukung unggahan PDF SOTK opsional, maksimal 20 M
 Unggah mengikuti izin global organization.manage. Pembacaan melalui route berautentikasi dan pemeriksaan scope unit (organization.view, organization.manage, atau dashboard.view); route master jenis unit khusus pengelola global. ID versi dari jenis lain ditolak. File sebelumnya tidak dihapus ketika PDF diganti. Migration lokal ditambahkan tanpa reset database; produksi tidak diubah.
 
 Validasi fitur SOTK: PHP 8.4.28, SQLite dan MySQL simko_testing masing-masing 45 tes / 267 assertion lulus; build frontend berhasil. Pengujian mencakup upload PDF, batas ukuran/MIME, versi lama, pewarisan berdasarkan jenis unit, inline/download, tampering ID versi, guest dan scope antarunit.
+
+
+## Perbaikan hapus jenis unit dengan PDF SOTK (29 November 2026)
+
+Kasus SOTK Program Studi: tidak mempunyai unit kerja, tetapi satu PDF SOTK memicu FK restrict pada penghapusan fisik. Jenis unit sekarang dihapus dari daftar aktif memakai soft delete; riwayat, metadata dan berkas PDF tetap tersimpan. Pengelola global tetap dapat membaca PDF arsip melalui route yang terotorisasi. Jenis unit yang masih digunakan unit kerja tetap ditolak, dengan pesan jumlah unit terkait. Jenis yang diarsipkan tidak dapat dipilih atau dikirim lewat manipulasi formulir unit; transaksi mengunci jenis unit untuk mencegah race penghapusan/penempatan. Nama jenis unit tetap unik termasuk arsip. Data milik pengguna tidak dihapus otomatis; tombol Hapus dapat dicoba kembali setelah refresh.
+
+Validasi perbaikan hapus: 49 tes / 289 assertion lulus pada SQLite dan MySQL simko_testing menggunakan PHP 8.4.28. Kasus PDF tetap ada, jenis terpakai ditolak, dan assignment ke jenis arsip ditolak telah diuji.

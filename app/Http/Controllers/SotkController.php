@@ -24,7 +24,7 @@ class SotkController extends Controller
     {
         abort_unless(app(Access::class)->global($r->user(), 'organization.manage'), 403);
 
-        return $this->respond($r, UnitType::findOrFail($type), $document);
+        return $this->respond($r, UnitType::withTrashed()->findOrFail($type), $document);
     }
 
     private function respond(Request $r, UnitType $type, ?int $document)
