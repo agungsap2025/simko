@@ -1,0 +1,34 @@
+# Progres v0.1.0-alpha
+
+29 November 2026. Implementasi lokal telah berjalan; produksi belum dideploy.
+
+| Milestone | Status |
+|---|---|
+| 1 Initialization | Laravel 13, PHP 8.4 portable, MySQL terisolasi, frontend, migration, auth, dokumentasi, localhost siap |
+| 2 Core | Login/logout, pengguna, role/izin, scope unit, profil, setting, periode, audit, command admin aman |
+| 3 Organization | Tree, jenis/unit dinamis, jabatan/pejabat/periode, tupoksi/kewenangan/profil, aktif/nonaktif, audit, mapping; seed 1+2+13 |
+| 4 Integration | Master sumber, mapping, connector, raw agregat, snapshot, validasi/pengesahan, CSV, queue/scheduler, sync/error log |
+| 5 Scraping | Berjalan parsial: 83 rekaman / 7 Prodi; enam kode tidak ditemukan. Pengesahan definisi/izin belum selesai |
+| 6 Dashboard | Pilihan cakupan fakultas/departemen/Prodi, statistik organisasi, akreditasi, grafik, indikator historis dan provenance; gap data diberi keterangan |
+| 7 QualityDocument | Kategori, metadata, revisi/versi, upload privat/URL, pencarian, relasi SOP/formulir, unduh dengan scope unit |
+
+## Validasi
+
+- PHP 8.4.28 + MySQL simko_testing: 18 tests, 78 assertions, lulus. SQLite terisolasi: hasil sama. Database aplikasi tidak di-reset untuk pengujian.
+- Migration dan seeder bersih lulus. Seeder diulang tanpa duplikasi. Hierarki melingkar dan penghapusan unit berelasi ditolak.
+- Auth/authorization termasuk sesi pengguna nonaktif, scope antarunit, unduh/ekspor, operasi master, queue manual diuji.
+- Parser fixture memeriksa identitas dan nol; sync dry-run tidak menyimpan, sinkronisasi berulang tidak duplikat, snapshot disahkan immutable, gagal sync mempertahankan data.
+- Build frontend sukses. Login HTTP 200 dan tampilan responsif diperiksa visual. Seluruh halaman utama dan master dirender dalam tes.
+- Server diperiksa read-only; lihat DEPLOYMENT.md.
+
+## Blocker / keterbatasan
+
+- Enam Prodi belum ditemukan pada sumber publik; tidak mengklaim scraping 13 Prodi selesai.
+- Data belum disahkan pengguna institusi; definisi/periode lulusan perlu konfirmasi. Izin pengelola untuk penjadwalan belum dikonfirmasi.
+- Indikator lain yang belum dipetakan tampil Data belum tersedia; total fakultas tidak dijumlahkan dari data parsial.
+- Server hanya punya PHP 8.5 yang terdeteksi dan Node/npm tidak ditemukan; keputusan runtime terisolasi/deployment berikutnya belum dikerjakan.
+- Sandbox filesystem memerlukan penyesuaian tooling lokal (README/DECISIONS). Bukan perubahan framework.
+
+## Berikutnya
+
+Validasi bersama pengelola data, lengkapi discovery enam kode dari sumber resmi, konfirmasi periode dan izin, lalu deployment terpisah sesuai instruksi. Jangan aktifkan auto-sync sebelum gate terpenuhi. Modul lain tetap roadmap.

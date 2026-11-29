@@ -1,0 +1,1 @@
+<div><label>Pencarian cepat dokumen<input wire:model.live.debounce.400ms="query" placeholder="Ketik minimal 2 karakter…"></label>@foreach($results as $result)<p><a href="/dokumen?q={{ urlencode($result->number) }}">{{ $result->number }} · {{ $result->name }}</a></p>@endforeach</div>
