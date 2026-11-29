@@ -27,6 +27,10 @@ class UnitType extends Model
     protected static function booted(): void
     {
         static::deleting(function (self $type) {
+            $positions = Position::where('unit_type_id', $type->id)->count();
+            if ($positions) {
+                throw ValidationException::withMessages(['delete' => 'Jenis unit masih digunakan oleh '.$positions.' jabatan. Ubah atau hapus jabatan terkait terlebih dahulu.']);
+            }
             $count = Unit::where('unit_type_id', $type->id)->count();
             if ($count > 0) {
                 throw ValidationException::withMessages(['delete' => 'Jenis unit ini masih digunakan oleh '.$count.' unit kerja. Ubah jenis unit pada unit kerja terkait terlebih dahulu.']);

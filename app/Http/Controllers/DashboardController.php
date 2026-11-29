@@ -39,8 +39,9 @@ class DashboardController extends Controller
             })->all(), 'borderColor' => $key === 'new_students' ? '#2563eb' : '#10b981', 'backgroundColor' => $key === 'new_students' ? '#2563eb' : '#10b981', 'spanGaps' => false];
         }$sync = SyncRun::where(function($q)use($scope,$snapshots){$q->whereIn('id',$snapshots->pluck('sync_run_id'));foreach($scope as $unitId)$q->orWhereJsonContains('unit_ids',(int)$unitId);})->latest('started_at')->first();
 
+        $unitPositions=\App\Modules\Organization\Models\Position::where('unit_type_id',$current->unit_type_id)->with('latestSotk')->orderBy('name')->get();
         $summary=[];foreach(['active_students','lecturers_homebase'] as $indicator){$latest=$snapshots->where('indicator',$indicator)->unique('unit_id')->values();$summary[$indicator]=$prodi->count()===1&&$current->type->category==='program'?$latest->first():null;}
-        return view('dashboard.index', compact('summary','units', 'current', 'prodi', 'departments', 'snapshots', 'lastUpdated', 'chart', 'sync'));
+        return view('dashboard.index', compact('unitPositions','summary','units', 'current', 'prodi', 'departments', 'snapshots', 'lastUpdated', 'chart', 'sync'));
     }
 
     public function organization(Request $r)

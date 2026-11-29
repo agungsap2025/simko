@@ -21,7 +21,7 @@ class ResourceCatalog
         return [
             'jenis-unit' => ['Jenis Unit', UnitType::class, 'organization.manage', true, ['name' => 'Nama', 'category' => 'Kelompok statistik']],
             'unit' => ['Unit Kerja', Unit::class, 'organization.manage', false, ['name' => 'Nama', 'code' => 'Kode internal', 'unit_type_id' => 'Jenis unit', 'parent_id' => 'Induk', 'profile' => 'Profil', 'duties' => 'Tugas dan fungsi', 'authority' => 'Kewenangan', 'active' => 'Aktif']],
-            'jabatan' => ['Jabatan', Position::class, 'organization.manage', true, ['name' => 'Nama', 'description' => 'Deskripsi']],
+            'jabatan' => ['Jabatan', Position::class, 'organization.manage', true, ['name' => 'Nama', 'unit_type_id' => 'Jenis Unit', 'description' => 'Deskripsi']],
             'pejabat' => ['Pejabat', Appointment::class, 'organization.manage', false, ['unit_id' => 'Unit', 'position_id' => 'Jabatan', 'person_name' => 'Nama pejabat', 'starts_on' => 'Mulai', 'ends_on' => 'Selesai']],
             'pengguna' => ['Pengguna', User::class, 'administration.manage', true, ['name' => 'Nama', 'email' => 'Email', 'password' => 'Password baru', 'active' => 'Aktif']],
             'role' => ['Role dan Hak Akses', Role::class, 'administration.manage', true, ['name' => 'Nama', 'permissions' => 'Hak akses', 'global_access' => 'Akses semua unit']],

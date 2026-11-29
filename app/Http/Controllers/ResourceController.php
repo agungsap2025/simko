@@ -31,7 +31,8 @@ class ResourceController extends Controller
         $def = ResourceCatalog::get($resource);
         $this->access($r, $def);
         $q = $def[1]::query();
-        if($resource==='jenis-unit')$q->with('latestSotk');
+        if(in_array($resource,['jenis-unit','jabatan']))$q->with('latestSotk');
+        if($resource==='pejabat')$q->with(['position.latestSotk','unit.type']);
         if($resource==='unit')$q->with('type.latestSotk');
         if (! $def[3]) {
             $q->whereIn($resource === 'unit' ? 'id' : 'unit_id', app(Access::class)->allowedUnits($r->user(), $def[2]));
@@ -48,7 +49,9 @@ class ResourceController extends Controller
         $unitIds = app(Access::class)->allowedUnits($r->user(), $def[2]);
         $options = ['category'=>['faculty'=>'Fakultas','department'=>'Departemen','program'=>'Program Studi','other'=>'Unit lainnya'],'unit_id' => Unit::whereIn('id', $unitIds)->pluck('name', 'id'), 'parent_id' => Unit::whereIn('id', $unitIds)->pluck('name', 'id'), 'unit_type_id' => UnitType::pluck('name', 'id'), 'position_id' => Position::pluck('name', 'id'), 'data_source_id' => DataSource::pluck('name', 'id')];
 
-        return view('resources.index', compact('def', 'items', 'resource', 'edit', 'options'));
+        $unitTypeMap=Unit::whereIn('id',$unitIds)->pluck('unit_type_id','id');
+        $positionTypeMap=Position::pluck('unit_type_id','id');
+        return view('resources.index', compact('def', 'items', 'resource', 'edit', 'options','unitTypeMap','positionTypeMap'));
     }
 
     public function save(Request $r, string $resource, ?int $id = null)
@@ -113,7 +116,7 @@ class ResourceController extends Controller
             }
         } if (isset($rules['name']) && ! in_array($resource, ['unit', 'pengguna'])) {
             $rules['name'] = ['required', 'string', 'max:255', Rule::unique($model->getTable(), 'name')->ignore($id)];
-        } if($resource==='jenis-unit'){$rules['category']=['required',Rule::in(['faculty','department','program','other'])];$rules['sotk_file']=['nullable','file','mimes:pdf','mimetypes:application/pdf','max:20480'];} $data = $r->validate($rules);
+        } if($resource==='jenis-unit'){$rules['category']=['required',Rule::in(['faculty','department','program','other'])];$rules['sotk_file']=['nullable','file','mimes:pdf','mimetypes:application/pdf','max:20480'];} if($resource==='jabatan'){$rules['name']=['required','string','max:255',Rule::unique('positions','name')->where('unit_type_id',$r->input('unit_type_id'))->ignore($id)];$rules['sotk_file']=['nullable','file','mimes:pdf','mimetypes:application/pdf','max:20480'];} $data = $r->validate($rules);
         if($resource==='role'&&$id&&Membership::where('user_id',$r->user()->id)->where('role_id',$id)->exists()&&(!$data['global_access']||(!in_array('*',$data['permissions'])&&!in_array('administration.manage',$data['permissions']))))return back()->withErrors(['permissions'=>'Jangan mencabut izin administrasi dari role akun yang sedang digunakan. Gunakan administrator lain.'])->withInput($r->except(['password','password_confirmation','current_password','file']));
         if ($resource === 'sumber' && $id && $data['code'] !== $model->code) {
             abort(422, 'Kode sumber yang sudah tersimpan tidak dapat diubah.');
@@ -142,6 +145,10 @@ class ResourceController extends Controller
             app(OrganizationService::class)->save($data, $id ? $model : null);
         } elseif($resource==='jenis-unit') {
             app(\App\Modules\Organization\SotkService::class)->saveType($model,$data,$r->file('sotk_file'));
+        } elseif($resource==='jabatan') {
+            app(\App\Modules\Organization\SotkService::class)->savePosition($model,$data,$r->file('sotk_file'));
+        } elseif($resource==='pejabat') {
+            app(\App\Modules\Organization\AppointmentService::class)->save($model,$data);
         } else {
             if ($resource === 'pengguna') {
                 if (empty($data['password'])) {
@@ -167,7 +174,7 @@ class ResourceController extends Controller
         abort_if(in_array($resource, ['pengguna', 'sumber']), 422, 'Gunakan perubahan status atau hak akses; penghapusan master ini dibatasi.');
         try {
             DB::transaction(function () use ($model) {
-                if($model instanceof UnitType)$model=UnitType::whereKey($model->id)->lockForUpdate()->firstOrFail();
+                if($model instanceof UnitType||$model instanceof Position)$model=$model::whereKey($model->id)->lockForUpdate()->firstOrFail();
                 $before=$model->toArray();
                 $model->delete();
                 Audit::record('deleted', $model, $before);
@@ -176,7 +183,7 @@ class ResourceController extends Controller
             return back()->withErrors(['delete' => 'Data masih dipakai atau berelasi; nonaktifkan bila tersedia.']);
         }
 
-        return back()->with('status', $resource==='jenis-unit'?'Jenis unit dihapus dari daftar aktif. Riwayat dan PDF SOTK tetap tersimpan dalam arsip.':'Data dihapus.');
+        return back()->with('status', in_array($resource,['jenis-unit','jabatan'])?'Data dihapus dari daftar aktif. Riwayat dan PDF SOTK tetap tersimpan dalam arsip.':'Data dihapus.');
     }
 
     public function memberships(Request $r)

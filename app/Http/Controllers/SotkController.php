@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Modules\Core\Access;
+use App\Modules\Organization\Models\Position;
 use App\Modules\Organization\Models\Unit;
 use App\Modules\Organization\Models\UnitType;
 use Illuminate\Http\Request;
@@ -27,7 +28,24 @@ class SotkController extends Controller
         return $this->respond($r, UnitType::withTrashed()->findOrFail($type), $document);
     }
 
-    private function respond(Request $r, UnitType $type, ?int $document)
+    public function position(Request $r, int $position, ?int $document = null)
+    {
+        abort_unless(app(Access::class)->global($r->user(), 'organization.manage'), 403);
+
+        return $this->respond($r, Position::withTrashed()->findOrFail($position), $document);
+    }
+
+    public function unitPosition(Request $r, int $unit, int $position, ?int $document = null)
+    {
+        $unit = Unit::findOrFail($unit);
+        $access = app(Access::class);
+        abort_unless(collect(['organization.view', 'organization.manage', 'dashboard.view'])->contains(fn ($permission) => $access->can($r->user(), $permission, $unit->id)), 403);
+        $position = Position::where('unit_type_id', $unit->unit_type_id)->findOrFail($position);
+
+        return $this->respond($r, $position, $document);
+    }
+
+    private function respond(Request $r, UnitType|Position $type, ?int $document)
     {
         $file = $type->sotkDocuments()->when($document, fn ($q) => $q->whereKey($document))->latest('id')->firstOrFail();
         abort_unless(Storage::disk('local')->exists($file->path), 404, 'Berkas SOTK tidak ditemukan.');

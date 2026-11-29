@@ -38,3 +38,12 @@ Unggah mengikuti izin global organization.manage. Pembacaan melalui route beraut
 ## Perbaikan hapus jenis unit dengan PDF SOTK (29 November 2026)
 
 Kasus SOTK Program Studi: tidak mempunyai unit kerja, tetapi satu PDF SOTK memicu FK restrict pada penghapusan fisik. Jenis unit sekarang dihapus dari daftar aktif memakai soft delete; riwayat, metadata dan berkas PDF tetap tersimpan. Pengelola global tetap dapat membaca PDF arsip melalui route yang terotorisasi. Jenis unit yang masih digunakan unit kerja tetap ditolak, dengan pesan jumlah unit terkait. Jenis yang diarsipkan tidak dapat dipilih atau dikirim lewat manipulasi formulir unit; transaksi mengunci jenis unit untuk mencegah race penghapusan/penempatan. Nama jenis unit tetap unik termasuk arsip. Data milik pengguna tidak dihapus otomatis; tombol Hapus dapat dicoba kembali setelah refresh.
+
+
+## Jabatan terkait jenis unit dan PDF SOTK (29 November 2026)
+
+Master Jabatan mempunyai Jenis Unit wajib, misalnya Kepala Departemen → Departemen. Hubungan memakai ID internal; nama jabatan boleh sama pada jenis unit berbeda, tetapi unik dalam jenis yang sama (termasuk arsip). Jabatan lama tidak diubah atau ditebak otomatis; pemetaan kosong perlu dilengkapi sebelum penempatan baru. Pada Pejabat, pilihan jabatan difilter berdasarkan jenis unit yang dipilih dan backend memvalidasi relasi secara independen. Perubahan jenis jabatan/unit yang bertentangan dengan penempatan yang sudah ada ditolak.
+
+Upload SOTK jabatan menggunakan layanan PDF yang sama dengan Jenis Unit: privat, PDF maksimum 20 MB, hash dan audit, versi lama dipertahankan. Lihat/unduh tersedia pada Jabatan, Pejabat serta profil unit untuk jabatan yang berlaku. Route unit memeriksa scope pengguna dan kecocokan jenis unit; route master khusus pengelola global. Jabatan yang dipakai penempatan tidak dapat dihapus; yang belum dipakai diarsipkan beserta riwayat PDF. Jenis unit yang masih mempunyai jabatan aktif juga tidak dapat diarsipkan.
+
+Migration lokal diterapkan tanpa reset data. Tidak ada perubahan layanan Laragon atau server produksi.

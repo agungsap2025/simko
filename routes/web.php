@@ -21,6 +21,8 @@ Route::middleware(['auth', ActiveUser::class])->group(function () {
     Route::get('/organisasi', [DashboardController::class, 'organization']);
     Route::get('/organisasi/unit/{unit}/sotk/{document?}',[SotkController::class,'unit'])->whereNumber(['unit','document'])->name('units.sotk');
     Route::get('/organisasi/jenis-unit/{type}/sotk/{document?}',[SotkController::class,'type'])->whereNumber(['type','document'])->name('unit-types.sotk');
+    Route::get('/organisasi/jabatan/{position}/sotk/{document?}',[SotkController::class,'position'])->whereNumber(['position','document'])->name('positions.sotk');
+    Route::get('/organisasi/unit/{unit}/jabatan/{position}/sotk/{document?}',[SotkController::class,'unitPosition'])->whereNumber(['unit','position','document'])->name('units.position-sotk');
     Route::get('/audit', [DashboardController::class, 'audit']);
     Route::get('/master/{resource}', [ResourceController::class, 'index'])->name('resources.index');
     Route::post('/master/{resource}', [ResourceController::class, 'save'])->name('resources.store');
