@@ -81,3 +81,7 @@ Pada unit 15 (S1 Teknik Elektro) data aktual membentuk 20 kartu, dengan dua graf
 ## 30 November 2026 — Dashboard ringkas tanpa status persetujuan per indikator
 
 Pengesahan bukan syarat penayangan dashboard. Metadata validasi, pembaruan, sumber, dan catatan verifikasi periode disembunyikan pada kartu/tabel indikator untuk mengurangi kepadatan visual. Data asli dan proses pengesahan tetap berada pada Integrasi Data. Penyederhanaan label periode hanya untuk presentasi; konteks TS tidak dianggap tahun indikator yang terkonfirmasi dan tidak dipakai untuk memaksakan grafik tren.
+
+## 30 November 2026 — Label periode tetap ditampilkan
+
+Koreksi tampilan sesuai evaluasi: tahun/konteks TS yang tercatat ditampilkan ringkas sebagai "Periode 2026", tanpa awalan Konteks TS, titik dua, atau catatan verifikasi. Tahun akademik tetap utuh. Periode yang benar-benar tidak diketahui tidak diisi dengan tahun rekaan. Perubahan hanya pada label dashboard; periode asli dan aturan grafik tetap sama.

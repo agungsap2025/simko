@@ -109,3 +109,7 @@ Pada unit 15 (S1 Teknik Elektro) data aktual membentuk 20 kartu, dengan dua graf
 Sesuai evaluasi pengguna, kartu dan tabel indikator tidak menampilkan status pengesahan/validasi, kolom pembaruan, sumber, maupun tooltip validasi. Pesan verifikasi periode dihapus dari dashboard; konteks TS tetap diberi label konteks, sedangkan periode yang tidak diketahui ditampilkan sebagai tanda pisah. Tidak mengubah periode asli, snapshot, status persetujuan, izin akses, atau aturan kelayakan grafik. Informasi provenance dan kontrol mutu tetap tersedia melalui Integrasi Data.
 
 Pengujian akhir: 79 tes / 529 assertion lulus masing-masing pada SQLite in-memory dan MySQL simko_testing; build frontend berhasil. Percobaan awal paralel berbenturan karena wrapper memakai file konfigurasi yang sama; pengujian diulang berurutan dan lulus. Tidak ada perubahan database aplikasi atau server produksi.
+
+## 30 November 2026 — Label periode tetap ditampilkan
+
+Koreksi tampilan sesuai evaluasi: tahun/konteks TS yang tercatat ditampilkan ringkas sebagai "Periode 2026", tanpa awalan Konteks TS, titik dua, atau catatan verifikasi. Tahun akademik tetap utuh. Periode yang benar-benar tidak diketahui tidak diisi dengan tahun rekaan. Perubahan hanya pada label dashboard; periode asli dan aturan grafik tetap sama.

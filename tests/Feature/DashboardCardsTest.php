@@ -32,7 +32,7 @@ class DashboardCardsTest extends TestCase
         }
         $this->actingAs($user)->get('/?unit='.$unit->id)->assertOk()->assertSee('Indikator & Tren', false)->assertSee('data-indicator="graduates"', false)->assertSee('data-indicator="new_students"', false)->assertSee('data-chart-type="line"', false)->assertSee('Tabel data')->assertDontSee('Belum disahkan')->assertSee('SIMANTUKU')->assertDontSee('999')->assertViewHas('indicatorCards', fn ($cards) => $cards->count() === 4);
         $response = $this->get('/?unit='.$unit->id);
-        $response->assertDontSee('periode indikator perlu verifikasi')->assertDontSee('Periode sumber perlu diverifikasi')->assertDontSee('periode sumber tidak dinyatakan')->assertSee('Konteks TS 2026');
+        $response->assertDontSee('periode indikator perlu verifikasi')->assertDontSee('Periode sumber perlu diverifikasi')->assertDontSee('periode sumber tidak dinyatakan')->assertSee('Periode 2026')->assertDontSee('Konteks TS')->assertDontSee('Periode:');
         preg_match_all('/<article class="indicator-card".*?<\/article>/s', $response->getContent(), $matches);
         $this->assertCount(4, $matches[0]);
         foreach ($matches[0] as $card) {

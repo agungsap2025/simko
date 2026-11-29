@@ -12,6 +12,8 @@ class IndicatorCards
     {
         $period = trim(preg_replace('/(?:[;,.]\s*)?periode indikator perlu verifikasi\.?/iu', '', $period));
 
+        $period = preg_replace('/^(?:Konteks\s+TS|TS|Periode)\s*:?\s*(?=20\d{2})/iu', '', $period);
+
         return preg_match('/^(?:periode sumber tidak dinyatakan|periode sumber perlu diverifikasi|periode indikator perlu verifikasi)$/iu', $period) || $period === '' ? '—' : $period;
     }
 
