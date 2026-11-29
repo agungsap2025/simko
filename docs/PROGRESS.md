@@ -36,3 +36,10 @@ Validasi bersama pengelola data, lengkapi discovery enam kode dari sumber resmi,
 ## Migrasi lingkungan (29 November 2026)
 
 SIMKO berjalan di http://simko.test via Laragon (Nginx + PHP 8.4 + MySQL-SIMKO 3307), autostart sebagai service Windows. Login, dashboard, halaman master, profil, integrasi, dokumen diuji HTTP; 34 tes otomatis lulus. Lingkungan lama dipertahankan. Auto-sync tetap mati.
+
+
+## Revisi formulir modal (29 November 2026)
+
+Seluruh master data memakai tabel lebar penuh dan tombol Tambah Data di header. Form tambah/ubah memakai komponen dialog bersama, dengan tutup, Batal, Escape, backdrop, fokus native, dan area gulir responsif. Pola yang sama diterapkan pada penugasan role/unit, tambah dokumen, metadata, versi/revisi, dan validasi periode snapshot. Profil, login, pencarian, serta filter dashboard tetap pada konteks halaman masing-masing.
+
+Konteks modal disimpan melalui hidden _modal sehingga kegagalan validasi membuka kembali formulir yang tepat dengan isian sebelumnya; password dan berkas tidak disimpan sebagai old input. RBAC dan endpoint penyimpanan tetap diperiksa backend. Tidak ada perubahan database atau layanan Laragon/produksi untuk revisi tampilan ini.

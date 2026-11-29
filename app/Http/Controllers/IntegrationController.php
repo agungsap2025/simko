@@ -41,7 +41,7 @@ class IntegrationController extends Controller
     {
         $row = Snapshot::findOrFail($id);
         abort_unless(app(Access::class)->can($r->user(), 'integration.approve', $row->unit_id), 403);
-        if(str_contains($row->period,'tidak dinyatakan')||str_contains($row->period,'perlu verifikasi'))return back()->withErrors(['period'=>'Validasi dan petakan periode sumber terlebih dahulu sebelum pengesahan.']);
+        if(str_contains($row->period,'tidak dinyatakan')||str_contains($row->period,'perlu verifikasi'))return back()->withErrors(['period'=>'Validasi dan petakan periode sumber terlebih dahulu sebelum pengesahan.'])->withInput($r->except(['password','password_confirmation','current_password','file']));
         DB::transaction(function () use ($row, $r) {
             $locked = Snapshot::lockForUpdate()->findOrFail($row->id);
             abort_if($locked->approved_at, 422, 'Snapshot sudah disahkan.');
@@ -59,7 +59,7 @@ class IntegrationController extends Controller
         abort_unless(app(Access::class)->can($r->user(),'integration.approve',$source->unit_id),403);
         $d=$r->validate(['validated_period'=>'required|string|max:100','validation_note'=>'required|string|min:10|max:2000']);
         $period=trim($d['validated_period']);
-        if($period===''||preg_match('/tidak dinyatakan|perlu verifikasi/i',$period))return back()->withErrors(['validated_period'=>'Isi periode yang telah diverifikasi berdasarkan sumber resmi.']);
+        if($period===''||preg_match('/tidak dinyatakan|perlu verifikasi/i',$period))return back()->withErrors(['validated_period'=>'Isi periode yang telah diverifikasi berdasarkan sumber resmi.'])->withInput($r->except(['password','password_confirmation','current_password','file']));
         DB::transaction(function()use($source,$period,$d){
             $fingerprint=hash('sha256',json_encode([$source->data_source_id,$source->unit_id,$source->indicator,$period,$source->value,$source->measure],JSON_UNESCAPED_UNICODE));
             $row=Snapshot::firstOrCreate(['fingerprint'=>$fingerprint],['data_source_id'=>$source->data_source_id,'unit_id'=>$source->unit_id,'sync_run_id'=>$source->sync_run_id,'source_url'=>$source->source_url,'indicator'=>$source->indicator,'value'=>$source->value,'measure'=>$source->measure,'period'=>$period,'validation_status'=>'pending','fetched_at'=>$source->fetched_at,'derived_from_id'=>$source->id,'validation_note'=>$d['validation_note']]);

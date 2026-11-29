@@ -19,3 +19,10 @@
 - Verifikasi: dump logis dipulihkan ke database sementara, 26/26 tabel tanpa selisih checksum; data sebelum dan sesudah migrasi identik kecuali tabel sessions (uji login). 34 tes lulus pada SQLite dan MySQL simko_testing.
 - Lisensi Laragon free tier (non-komersial) dipilih pemilik; perlu ditinjau jika dianggap penggunaan komersial.
 - Pedoman umum: C:\Project AI\LOCAL-DEVELOPMENT.md dan AGENTS.md.
+
+
+## Revisi formulir modal (29 November 2026)
+
+Seluruh master data memakai tabel lebar penuh dan tombol Tambah Data di header. Form tambah/ubah memakai komponen dialog bersama, dengan tutup, Batal, Escape, backdrop, fokus native, dan area gulir responsif. Pola yang sama diterapkan pada penugasan role/unit, tambah dokumen, metadata, versi/revisi, dan validasi periode snapshot. Profil, login, pencarian, serta filter dashboard tetap pada konteks halaman masing-masing.
+
+Konteks modal disimpan melalui hidden _modal sehingga kegagalan validasi membuka kembali formulir yang tepat dengan isian sebelumnya; password dan berkas tidak disimpan sebagai old input. RBAC dan endpoint penyimpanan tetap diperiksa backend. Tidak ada perubahan database atau layanan Laragon/produksi untuk revisi tampilan ini.

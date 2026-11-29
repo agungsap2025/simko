@@ -112,7 +112,7 @@ class ResourceController extends Controller
         } if (isset($rules['name']) && ! in_array($resource, ['unit', 'pengguna'])) {
             $rules['name'] = ['required', 'string', 'max:255', Rule::unique($model->getTable(), 'name')->ignore($id)];
         } if($resource==='jenis-unit')$rules['category']=['required',Rule::in(['faculty','department','program','other'])]; $data = $r->validate($rules);
-        if($resource==='role'&&$id&&Membership::where('user_id',$r->user()->id)->where('role_id',$id)->exists()&&(!$data['global_access']||(!in_array('*',$data['permissions'])&&!in_array('administration.manage',$data['permissions']))))return back()->withErrors(['permissions'=>'Jangan mencabut izin administrasi dari role akun yang sedang digunakan. Gunakan administrator lain.']);
+        if($resource==='role'&&$id&&Membership::where('user_id',$r->user()->id)->where('role_id',$id)->exists()&&(!$data['global_access']||(!in_array('*',$data['permissions'])&&!in_array('administration.manage',$data['permissions']))))return back()->withErrors(['permissions'=>'Jangan mencabut izin administrasi dari role akun yang sedang digunakan. Gunakan administrator lain.'])->withInput($r->except(['password','password_confirmation','current_password','file']));
         if ($resource === 'sumber' && $id && $data['code'] !== $model->code) {
             abort(422, 'Kode sumber yang sudah tersimpan tidak dapat diubah.');
         } if ($resource === 'sumber' && ($data['active'] || $data['scheduled']) && $data['code'] !== 'simantuku') {

@@ -37,7 +37,7 @@ class DocumentController extends Controller
         if (! $doc) {
             $rules += ['unit_id' => 'required|exists:units,id', 'document_category_id' => 'required|exists:document_categories,id', 'number' => 'required|string|max:100|unique:quality_documents,number', 'name' => 'required|string|max:255', 'related_document_id' => 'nullable|exists:quality_documents,id'];
         }$d = $r->validate($rules);
-        if(!empty($d['effective_on'])&&!empty($d['approved_on'])&&$d['effective_on']<$d['approved_on'])return back()->withErrors(['effective_on'=>'Tanggal keberlakuan tidak boleh mendahului pengesahan.'])->withInput();
+        if(!empty($d['effective_on'])&&!empty($d['approved_on'])&&$d['effective_on']<$d['approved_on'])return back()->withErrors(['effective_on'=>'Tanggal keberlakuan tidak boleh mendahului pengesahan.'])->withInput($r->except(['password','password_confirmation','current_password','file']));
         $unit = $doc?->unit_id ?? (int) $d['unit_id'];
         abort_unless(app(Access::class)->can($r->user(), 'documents.manage', $unit), 403);
         if (! empty($d['related_document_id'])) {
@@ -45,9 +45,9 @@ class DocumentController extends Controller
             abort_unless(app(Access::class)->can($r->user(), 'documents.view', $related->unit_id), 403);
         }
         if (! $r->hasFile('file') && empty($d['source_url'])) {
-            return back()->withErrors(['file' => 'Unggah dokumen atau isi URL sumber.']);
+            return back()->withErrors(['file' => 'Unggah dokumen atau isi URL sumber.'])->withInput($r->except(['password','password_confirmation','current_password','file']));
         }if ($d['status'] === 'approved' && empty($d['approved_on'])) {
-            return back()->withErrors(['approved_on' => 'Tanggal pengesahan wajib untuk dokumen disahkan.']);
+            return back()->withErrors(['approved_on' => 'Tanggal pengesahan wajib untuk dokumen disahkan.'])->withInput($r->except(['password','password_confirmation','current_password','file']));
         }
         $path = null;
         try {
@@ -62,7 +62,7 @@ class DocumentController extends Controller
             if ($path) {
                 Storage::disk('local')->delete($path);
             }if ($e instanceof QueryException) {
-                return back()->withErrors(['version' => 'Nomor, versi, atau revisi sudah dipakai.']);
+                return back()->withErrors(['version' => 'Nomor, versi, atau revisi sudah dipakai.'])->withInput($r->except(['password','password_confirmation','current_password','file']));
             }throw $e;
         }
 
