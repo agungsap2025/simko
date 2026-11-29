@@ -8,6 +8,13 @@ class IndicatorCards
 {
     private const COLORS = ['#2563eb', '#0d9488', '#8b5cf6', '#f59e0b', '#e11d48', '#0891b2', '#64748b'];
 
+    public static function displayPeriod(string $period): string
+    {
+        $period = trim(preg_replace('/(?:[;,.]\s*)?periode indikator perlu verifikasi\.?/iu', '', $period));
+
+        return preg_match('/^(?:periode sumber tidak dinyatakan|periode sumber perlu diverifikasi|periode indikator perlu verifikasi)$/iu', $period) || $period === '' ? '—' : $period;
+    }
+
     public function periodKind(string $period): ?string
     {
         if (preg_match('/^20\d{2}$/', $period)) {

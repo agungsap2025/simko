@@ -103,3 +103,9 @@ Bagian Indikator & Tren memakai grid kartu responsif, satu kartu per indikator/s
 Indikator tunggal/kategorikal menampilkan nilai, periode, status validasi dan tabel. Periode tidak jelas tidak digambar sebagai tren. Source URL, waktu pembaruan dan validasi tetap terlihat pada kartu/tabel dan tooltip. Profil organisasi, SOTK, jabatan, statistik serta status sinkronisasi dipertahankan. Dashboard hanya membaca database lokal dan menghormati scope unit.
 
 Pada unit 15 (S1 Teknik Elektro) data aktual membentuk 20 kartu, dengan dua grafik: Lulusan 2023–2027 dan Mahasiswa Baru 2022/2023–2026/2027. Nilai/label periode tetap mengikuti sumber; tidak ada angka dummy. Validasi otomatis PHP 8.4.28: 79 tes / 499 assertion lulus di SQLite dan MySQL simko_testing. Build frontend berhasil. Tidak ada migration maupun perubahan layanan/produksi.
+
+## Penyederhanaan informasi dashboard (30 November 2026)
+
+Sesuai evaluasi pengguna, kartu dan tabel indikator tidak menampilkan status pengesahan/validasi, kolom pembaruan, sumber, maupun tooltip validasi. Pesan verifikasi periode dihapus dari dashboard; konteks TS tetap diberi label konteks, sedangkan periode yang tidak diketahui ditampilkan sebagai tanda pisah. Tidak mengubah periode asli, snapshot, status persetujuan, izin akses, atau aturan kelayakan grafik. Informasi provenance dan kontrol mutu tetap tersedia melalui Integrasi Data.
+
+Pengujian akhir: 79 tes / 529 assertion lulus masing-masing pada SQLite in-memory dan MySQL simko_testing; build frontend berhasil. Percobaan awal paralel berbenturan karena wrapper memakai file konfigurasi yang sama; pengujian diulang berurutan dan lulus. Tidak ada perubahan database aplikasi atau server produksi.

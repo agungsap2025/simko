@@ -16,7 +16,7 @@ class DashboardCardsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_program_dashboard_displays_grouped_cards_tables_provenance_and_only_authorized_unit_data(): void
+    public function test_program_dashboard_displays_grouped_cards_tables_and_only_authorized_unit_data(): void
     {
         $this->seed();
         $unit = Unit::where('code', 'FTUP-20201')->firstOrFail();
@@ -27,10 +27,20 @@ class DashboardCardsTest extends TestCase
         $source = DataSource::where('code', 'simantuku')->firstOrFail();
         $run = SyncRun::create(['data_source_id' => $source->id, 'status' => 'success', 'started_at' => now()]);
         $base = ['unit_id' => $unit->id, 'data_source_id' => $source->id, 'sync_run_id' => $run->id, 'source_url' => 'https://example.test/aggregate', 'measure' => 'orang', 'validation_status' => 'pending', 'fetched_at' => now()];
-        foreach ([['graduates', '2024', '5', $unit->id], ['graduates', '2025', '0', $unit->id], ['new_students', '2024/2025', '8', $unit->id], ['new_students', '2025/2026', null, $unit->id], ['graduates', '2025', '999', $other->id]] as $i => [$indicator,$period,$value,$id]) {
+        foreach ([['graduates', '2024', '5', $unit->id], ['graduates', '2025', '0', $unit->id], ['new_students', '2024/2025', '8', $unit->id], ['new_students', '2025/2026', null, $unit->id], ['active_students', 'periode sumber tidak dinyatakan', '553', $unit->id], ['iku_1', 'Konteks TS 2026; periode indikator perlu verifikasi', '19', $unit->id], ['graduates', '2025', '999', $other->id]] as $i => [$indicator,$period,$value,$id]) {
             Snapshot::create(array_replace($base, ['unit_id' => $id, 'indicator' => $indicator, 'period' => $period, 'value' => $value, 'fingerprint' => hash('sha256', 'card-fixture-'.$i)]));
         }
-        $this->actingAs($user)->get('/?unit='.$unit->id)->assertOk()->assertSee('Indikator & Tren', false)->assertSee('data-indicator="graduates"', false)->assertSee('data-indicator="new_students"', false)->assertSee('data-chart-type="line"', false)->assertSee('Tabel data')->assertSee('Belum disahkan')->assertSee('SIMANTUKU')->assertDontSee('999')->assertViewHas('indicatorCards', fn ($cards) => $cards->count() === 2);
+        $this->actingAs($user)->get('/?unit='.$unit->id)->assertOk()->assertSee('Indikator & Tren', false)->assertSee('data-indicator="graduates"', false)->assertSee('data-indicator="new_students"', false)->assertSee('data-chart-type="line"', false)->assertSee('Tabel data')->assertDontSee('Belum disahkan')->assertSee('SIMANTUKU')->assertDontSee('999')->assertViewHas('indicatorCards', fn ($cards) => $cards->count() === 4);
+        $response = $this->get('/?unit='.$unit->id);
+        $response->assertDontSee('periode indikator perlu verifikasi')->assertDontSee('Periode sumber perlu diverifikasi')->assertDontSee('periode sumber tidak dinyatakan')->assertSee('Konteks TS 2026');
+        preg_match_all('/<article class="indicator-card".*?<\/article>/s', $response->getContent(), $matches);
+        $this->assertCount(4, $matches[0]);
+        foreach ($matches[0] as $card) {
+            foreach (['<th>Validasi</th>', '<th>Pembaruan</th>', '<th>Sumber</th>', 'Diperbarui', 'Belum disahkan', 'https://example.test/aggregate'] as $hidden) {
+                $this->assertStringNotContainsString($hidden, $card);
+            }
+        }
+        $this->assertDatabaseHas('snapshots', ['unit_id' => $unit->id, 'indicator' => 'iku_1', 'period' => 'Konteks TS 2026; periode indikator perlu verifikasi', 'validation_status' => 'pending']);
         $this->get('/?unit='.$other->id)->assertForbidden();
     }
 

@@ -23,10 +23,6 @@ function renderCharts() {
                                 const value = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 6 }).format(context.parsed.y);
                                 return `${context.dataset.label}: ${value}${measure ? ` ${measure}` : ''}`;
                             },
-                            afterLabel(context) {
-                                const status = context.dataset.validationStatuses?.[context.dataIndex];
-                                return status ? (status === 'approved' ? 'Disahkan' : 'Belum disahkan') : '';
-                            },
                         },
                     },
                 },
