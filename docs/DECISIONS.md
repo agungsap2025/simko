@@ -47,3 +47,24 @@ Master Jabatan mempunyai Jenis Unit wajib, misalnya Kepala Departemen → Depart
 Upload SOTK jabatan menggunakan layanan PDF yang sama dengan Jenis Unit: privat, PDF maksimum 20 MB, hash dan audit, versi lama dipertahankan. Lihat/unduh tersedia pada Jabatan, Pejabat serta profil unit untuk jabatan yang berlaku. Route unit memeriksa scope pengguna dan kecocokan jenis unit; route master khusus pengelola global. Jabatan yang dipakai penempatan tidak dapat dihapus; yang belum dipakai diarsipkan beserta riwayat PDF. Jenis unit yang masih mempunyai jabatan aktif juga tidak dapat diarsipkan.
 
 Migration lokal diterapkan tanpa reset data. Tidak ada perubahan layanan Laragon atau server produksi.
+
+
+## Impersonasi pengguna (29 November 2026)
+
+Menu Pengguna menampilkan tombol Masuk sebagai pada setiap akun. Otorisasi memerlukan administration.manage dan administration.impersonate dengan cakupan global; Super Administrator awal sudah mencakup izin tersebut melalui wildcard. Akun sendiri, akun nonaktif, target dengan permission/scope lebih tinggi, serta impersonasi berantai ditolak. Tombol pada akun yang tidak memenuhi syarat dinonaktifkan dengan alasan.
+
+Start/stop memakai POST + CSRF, session ID dan token CSRF diperbarui, status konfirmasi password lama tidak dibawa, dan remember token/password target tidak diubah. Banner selalu menyediakan Kembali ke Administrator. Target tanpa akses dashboard diarahkan ke profil. Keluar saat impersonasi mengembalikan administrator. Middleware seluruh grup web (termasuk Livewire) memeriksa kembali kedua akun dan izin sebelum autentikasi route; pencabutan akses asal mengakhiri sesi, target hilang/nonaktif atau haknya meningkat mengembalikan administrator yang masih berwenang. Respons sesi impersonasi memakai private/no-store.
+
+Mutasi profil/password, manajemen pengguna, role dan penugasan hak akses dibatasi selama impersonasi. Operasi data biasa tetap mengikuti RBAC target. Audit start/stop mencatat asal dan target; perubahan HTTP melalui Audit::record menyimpan user_id efektif dan impersonator_id asal. Tidak ada credential atau token rahasia disimpan pada audit.
+
+Pengujian impersonasi menemukan dan memperbaiki bug lama: operator unit sebelumnya ditolak mengubah unitnya sendiri karena akses ke unit induk yang tidak berubah ikut diperiksa. Induk kini readonly untuk operator dan backend tetap melarang perpindahan induk tanpa izin global.
+
+Migration audit diterapkan lokal tanpa reset database; tidak ada perubahan server produksi.
+
+
+30 November 2026 — penyelesaian backlog:
+
+- Status aktif dokumentasi diselaraskan dengan Laragon dan discovery 13 Prodi; catatan tujuh Prodi dipertahankan hanya sebagai sejarah.
+- Pengambilan AEE fakultas dilakukan terarah melalui mapping fakultas, tidak mengulang semua detail Prodi, tidak mengubah persetujuan atau gate auto-sync.
+- File credential lokal yang berada di root repository diabaikan Git secara eksplisit. Tidak ada credential dipublikasikan.
+- Deployment tetap menunggu evaluasi lokal dan tahap yang diotorisasi terpisah.

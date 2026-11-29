@@ -1,20 +1,20 @@
 # Progres v0.1.0-alpha
 
-29 November 2026. Implementasi lokal telah berjalan; produksi belum dideploy.
+Status terkini 30 November 2026. Aplikasi lokal menggunakan Laragon pada http://simko.test; produksi belum dideploy.
 
 | Milestone | Status |
 |---|---|
-| 1 Initialization | Laravel 13, PHP 8.4 portable, MySQL terisolasi, frontend, migration, auth, dokumentasi, localhost siap |
+| 1 Initialization | Laravel 13, PHP 8.4.28 Laragon, MySQL khusus SIMKO port 3307, frontend, migration, auth, dokumentasi, simko.test siap |
 | 2 Core | Login/logout, pengguna, role/izin, scope unit, profil, setting, periode, audit, command admin aman |
 | 3 Organization | Tree, jenis/unit dinamis, jabatan/pejabat/periode, tupoksi/kewenangan/profil, aktif/nonaktif, audit, mapping; seed 1+2+13 |
 | 4 Integration | Master sumber, mapping, connector, raw agregat, snapshot, validasi/pengesahan, CSV, queue/scheduler, sync/error log |
-| 5 Scraping | Berjalan parsial: 83 rekaman / 7 Prodi; enam kode tidak ditemukan. Pengesahan definisi/izin belum selesai |
+| 5 Scraping | Ekstraksi mencakup 13 Prodi; 301 snapshot Prodi dan 1 AEE fakultas tersimpan. Pengesahan definisi/periode dan izin penjadwalan belum selesai |
 | 6 Dashboard | Pilihan cakupan fakultas/departemen/Prodi, statistik organisasi, akreditasi, grafik, indikator historis dan provenance; gap data diberi keterangan |
 | 7 QualityDocument | Kategori, metadata, revisi/versi, upload privat/URL, pencarian, relasi SOP/formulir, unduh dengan scope unit |
 
 ## Validasi
 
-- PHP 8.4.28 + MySQL simko_testing: 18 tests, 78 assertions, lulus. SQLite terisolasi: hasil sama. Database aplikasi tidak di-reset untuk pengujian.
+- PHP 8.4.28: pengujian terakhir impersonasi mencakup 71 tests / 464 assertions lulus masing-masing pada SQLite in-memory dan MySQL simko_testing. Database aplikasi tidak di-reset untuk pengujian.
 - Migration dan seeder bersih lulus. Seeder diulang tanpa duplikasi. Hierarki melingkar dan penghapusan unit berelasi ditolak.
 - Auth/authorization termasuk sesi pengguna nonaktif, scope antarunit, unduh/ekspor, operasi master, queue manual diuji.
 - Parser fixture memeriksa identitas dan nol; sync dry-run tidak menyimpan, sinkronisasi berulang tidak duplikat, snapshot disahkan immutable, gagal sync mempertahankan data.
@@ -23,7 +23,7 @@
 
 ## Blocker / keterbatasan
 
-- Enam Prodi belum ditemukan pada sumber publik; tidak mengklaim scraping 13 Prodi selesai.
+- Discovery jenjang S2/S3/D3/Profesi sudah memperbaiki kekurangan awal; identitas seluruh 13 Prodi berhasil diperoleh. Data eksternal tetap pending hingga pengesahan institusi.
 - Data belum disahkan pengguna institusi; definisi/periode lulusan perlu konfirmasi. Izin pengelola untuk penjadwalan belum dikonfirmasi.
 - Indikator lain yang belum dipetakan tampil Data belum tersedia; total fakultas tidak dijumlahkan dari data parsial.
 - Server hanya punya PHP 8.5 yang terdeteksi dan Node/npm tidak ditemukan; keputusan runtime terisolasi/deployment berikutnya belum dikerjakan.
@@ -31,7 +31,7 @@
 
 ## Berikutnya
 
-Validasi bersama pengelola data, lengkapi discovery enam kode dari sumber resmi, konfirmasi periode dan izin, lalu deployment terpisah sesuai instruksi. Jangan aktifkan auto-sync sebelum gate terpenuhi. Modul lain tetap roadmap.
+Validasi periode/definisi bersama pengelola data, konfirmasi izin, selesaikan evaluasi pengguna di Laragon, lalu deployment terpisah sesuai instruksi. Jangan aktifkan auto-sync sebelum gate terpenuhi. Modul lain tetap roadmap.
 
 ## Migrasi lingkungan (29 November 2026)
 
@@ -70,3 +70,27 @@ Upload SOTK jabatan menggunakan layanan PDF yang sama dengan Jenis Unit: privat,
 Migration lokal diterapkan tanpa reset data. Tidak ada perubahan layanan Laragon atau server produksi.
 
 Validasi Jabatan: PHP 8.4.28, SQLite dan MySQL simko_testing masing-masing 57 tes / 349 assertion lulus. Build frontend berhasil. Cakupan baru: kecocokan penempatan, perubahan jenis unit/jabatan, PDF/versi/arsip, keunikan nama per jenis, izin unit, dan penanganan jabatan lama tanpa pemetaan.
+
+
+## Impersonasi pengguna (29 November 2026)
+
+Menu Pengguna menampilkan tombol Masuk sebagai pada setiap akun. Otorisasi memerlukan administration.manage dan administration.impersonate dengan cakupan global; Super Administrator awal sudah mencakup izin tersebut melalui wildcard. Akun sendiri, akun nonaktif, target dengan permission/scope lebih tinggi, serta impersonasi berantai ditolak. Tombol pada akun yang tidak memenuhi syarat dinonaktifkan dengan alasan.
+
+Start/stop memakai POST + CSRF, session ID dan token CSRF diperbarui, status konfirmasi password lama tidak dibawa, dan remember token/password target tidak diubah. Banner selalu menyediakan Kembali ke Administrator. Target tanpa akses dashboard diarahkan ke profil. Keluar saat impersonasi mengembalikan administrator. Middleware seluruh grup web (termasuk Livewire) memeriksa kembali kedua akun dan izin sebelum autentikasi route; pencabutan akses asal mengakhiri sesi, target hilang/nonaktif atau haknya meningkat mengembalikan administrator yang masih berwenang. Respons sesi impersonasi memakai private/no-store.
+
+Mutasi profil/password, manajemen pengguna, role dan penugasan hak akses dibatasi selama impersonasi. Operasi data biasa tetap mengikuti RBAC target. Audit start/stop mencatat asal dan target; perubahan HTTP melalui Audit::record menyimpan user_id efektif dan impersonator_id asal. Tidak ada credential atau token rahasia disimpan pada audit.
+
+Pengujian impersonasi menemukan dan memperbaiki bug lama: operator unit sebelumnya ditolak mengubah unitnya sendiri karena akses ke unit induk yang tidak berubah ikut diperiksa. Induk kini readonly untuk operator dan backend tetap melarang perpindahan induk tanpa izin global.
+
+Migration audit diterapkan lokal tanpa reset database; tidak ada perubahan server produksi.
+
+
+## Penyelesaian pekerjaan tertunda — 30 November 2026
+
+Fitur impersonasi dituntaskan dengan pemeriksaan akhir, build dan commit/push. Satu snapshot AEE fakultas yang sebelumnya baru diuji melalui fixture sekarang berhasil diambil langsung dari halaman publik melalui konektor (run records=1, missing=[]), tanpa mengambil ulang seluruh Prodi. Total tersimpan 302 snapshot: 301 dari Prodi dan satu AEE fakultas. Tidak ada pengesahan otomatis; izin pengelola dan auto-sync tetap false.
+
+Catatan awal tujuh Prodi/83 snapshot telah diperbarui agar tidak lagi dianggap status terkini. File credential lokal di root repository ditambahkan ke .gitignore tanpa dibaca, dihapus atau dimasukkan ke Git. Belum dilakukan deployment produksi.
+
+Yang memerlukan keputusan institusi: konfirmasi definisi/periode data dan pengesahan, izin sinkronisasi terjadwal, evaluasi pengguna, lalu otorisasi tahap deployment. Modul di roadmap berada di luar v0.1.0-alpha dan tidak ditambahkan sebagai placeholder.
+
+Validasi penutupan 30 November: masing-masing 71 tes / 464 assertion lulus di SQLite in-memory dan MySQL simko_testing (PHP 8.4.28); npm build berhasil. Pengambilan publik AEE fakultas berhasil dengan satu rekaman dan tanpa mapping yang hilang. Hak persetujuan dan jadwal otomatis tetap tidak diaktifkan.

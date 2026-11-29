@@ -8,4 +8,4 @@ Enam role awal adalah data konfigurasi. Hanya role administrator awal mempunyai 
 
 Seeder awal tepat 16 unit: 1 fakultas, 2 departemen, 13 Prodi. Seluruh pejabat dan tupoksi dibiarkan kosong sampai ada data resmi. Struktur dapat diedit tanpa perubahan kode.
 
-Acceptance lokal diuji pada PHP 8.4 dan MySQL. Ekstraksi SIMANTUKU berjalan parsial untuk tujuh Prodi yang ditemukan; data masih perlu pengesahan dan izin sebelum penjadwalan. Tidak ada angka dummy.
+Acceptance lokal diuji pada PHP 8.4 dan MySQL. Ekstraksi SIMANTUKU sudah mencakup 13 Prodi dan AEE fakultas; kelengkapan indikator bervariasi menurut sumber, dan data masih perlu pengesahan serta izin sebelum penjadwalan. Tidak ada angka dummy.
