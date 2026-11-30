@@ -85,3 +85,7 @@ Pengesahan bukan syarat penayangan dashboard. Metadata validasi, pembaruan, sumb
 ## 30 November 2026 — Label periode tetap ditampilkan
 
 Koreksi tampilan sesuai evaluasi: tahun/konteks TS yang tercatat ditampilkan ringkas sebagai "Periode 2026", tanpa awalan Konteks TS, titik dua, atau catatan verifikasi. Tahun akademik tetap utuh. Periode yang benar-benar tidak diketahui tidak diisi dengan tahun rekaan. Perubahan hanya pada label dashboard; periode asli dan aturan grafik tetap sama.
+
+## 30 November 2026 — Header unit dan periode tanpa label kosong
+
+Nama unit terpilih tampil pada header dashboard dan judul ringkasan. Label periode pada kartu/statistik disembunyikan bila periode tidak diketahui; tabel tanpa periode tidak menampilkan kolom periode, dan sel periode tidak diketahui dalam tabel campuran dibiarkan kosong. Tahun yang diketahui tetap tampil sebagai Periode 2026. Data asli, RBAC, dan aturan grafik tidak berubah.

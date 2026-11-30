@@ -32,7 +32,11 @@ class DashboardCardsTest extends TestCase
         }
         $this->actingAs($user)->get('/?unit='.$unit->id)->assertOk()->assertSee('Indikator & Tren', false)->assertSee('data-indicator="graduates"', false)->assertSee('data-indicator="new_students"', false)->assertSee('data-chart-type="line"', false)->assertSee('Tabel data')->assertDontSee('Belum disahkan')->assertSee('SIMANTUKU')->assertDontSee('999')->assertViewHas('indicatorCards', fn ($cards) => $cards->count() === 4);
         $response = $this->get('/?unit='.$unit->id);
-        $response->assertDontSee('periode indikator perlu verifikasi')->assertDontSee('Periode sumber perlu diverifikasi')->assertDontSee('periode sumber tidak dinyatakan')->assertSee('Periode 2026')->assertDontSee('Konteks TS')->assertDontSee('Periode:');
+        $response->assertDontSee('periode indikator perlu verifikasi')->assertDontSee('Periode sumber perlu diverifikasi')->assertDontSee('periode sumber tidak dinyatakan')->assertSee('Periode 2026')->assertDontSee('Konteks TS')->assertDontSee('Periode:')->assertDontSee('Periode —')->assertSee('<h1>Dashboard '.$unit->name.'</h1>', false)->assertSee('<h2>'.$unit->name.'</h2>', false);
+        preg_match('/<article class="indicator-card" data-indicator="active_students".*?<\/article>/s', $response->getContent(), $unknown);
+        $this->assertNotEmpty($unknown);
+        $this->assertStringNotContainsString('indicator-period', $unknown[0]);
+        $this->assertStringNotContainsString('<th>Periode</th>', $unknown[0]);
         preg_match_all('/<article class="indicator-card".*?<\/article>/s', $response->getContent(), $matches);
         $this->assertCount(4, $matches[0]);
         foreach ($matches[0] as $card) {
