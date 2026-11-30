@@ -93,3 +93,7 @@ Nama unit terpilih tampil pada header dashboard dan judul ringkasan. Label perio
 ## 30 November 2026 — Rincian kartu tertutup saat membuka dashboard
 
 Semua tabel rincian indikator memakai details tertutup secara default, termasuk indikator tanpa grafik dengan beberapa rekaman. Klik Tabel data untuk membuka atau menutup rincian; nilai ringkasan dan grafik tetap terlihat. Menggunakan kontrol details/summary bawaan browser yang mendukung keyboard.
+
+## 30 November 2026 — Font konten lebih besar
+
+Ukuran dasar konten menjadi 16px, teks kecil/tabel/formulir/kartu bertambah 2px, judul besar dan angka bertambah 1px. Tipografi sidebar/menu, identitas sidebar, dan ukuran dasar root tetap sehingga navigasi tidak berubah. Aturan responsif dan input mobile dipertahankan dengan ukuran font yang disesuaikan.
