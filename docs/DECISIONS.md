@@ -89,3 +89,7 @@ Koreksi tampilan sesuai evaluasi: tahun/konteks TS yang tercatat ditampilkan rin
 ## 30 November 2026 — Header unit dan periode tanpa label kosong
 
 Nama unit terpilih tampil pada header dashboard dan judul ringkasan. Label periode pada kartu/statistik disembunyikan bila periode tidak diketahui; tabel tanpa periode tidak menampilkan kolom periode, dan sel periode tidak diketahui dalam tabel campuran dibiarkan kosong. Tahun yang diketahui tetap tampil sebagai Periode 2026. Data asli, RBAC, dan aturan grafik tidak berubah.
+
+## 30 November 2026 — Rincian kartu tertutup saat membuka dashboard
+
+Semua tabel rincian indikator memakai details tertutup secara default, termasuk indikator tanpa grafik dengan beberapa rekaman. Klik Tabel data untuk membuka atau menutup rincian; nilai ringkasan dan grafik tetap terlihat. Menggunakan kontrol details/summary bawaan browser yang mendukung keyboard.
